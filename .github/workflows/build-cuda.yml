@@ -1,0 +1,84 @@
+name: CUDA compile check
+
+# Compile and link the engine with a pinned CUDA toolkit, without a GPU: nothing is run. It answers one question:
+# does a fresh clone build. Modelled on Strata's "Backend compile checks". Runs only when engine sources change.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - engine/xolotl/CMakeLists.txt
+      - engine/xolotl/cmake/**
+      - engine/xolotl/src/**
+      - engine/xolotl/include/**
+      - engine/xolotl/kernel/**
+      - engine/xolotl/tools/xolotl/**
+      - engine/xolotl/tools/ds4/cmake/**
+      - .github/workflows/build-cuda.yml
+  pull_request:
+    paths:
+      - engine/xolotl/CMakeLists.txt
+      - engine/xolotl/cmake/**
+      - engine/xolotl/src/**
+      - engine/xolotl/include/**
+      - engine/xolotl/kernel/**
+      - engine/xolotl/tools/xolotl/**
+      - engine/xolotl/tools/ds4/cmake/**
+      - .github/workflows/build-cuda.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-cuda-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cuda:
+    name: CUDA ${{ matrix.cuda }} (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    container: nvidia/cuda:${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the two engines KeeFerence starts itself; architectures as in deploy/build-native-xolotl.sh
+          - { cuda: '13.0', image: '13.0.2-devel-ubuntu24.04', target: 'xolotl-inkling' }
+          - { cuda: '13.0', image: '13.0.2-devel-ubuntu24.04', target: 'strata' }
+    steps:
+      - name: Tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build ccache python3
+          cmake --version | head -1
+      - uses: actions/checkout@v4
+      - name: Compiler cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-cuda${{ matrix.cuda }}-${{ matrix.target }}-${{ hashFiles('engine/xolotl/CMakeLists.txt', 'engine/xolotl/src/**', 'engine/xolotl/include/**') }}
+          restore-keys: ccache-cuda${{ matrix.cuda }}-${{ matrix.target }}-
+      - name: llama.cpp at the pinned commit, patched
+        working-directory: engine/xolotl
+        run: |
+          git config --global --add safe.directory '*'
+          bash tools/xolotl/fetch-llama.sh
+      - name: Configure
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+        run: |
+          cmake -S engine/xolotl -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            "-DCMAKE_CUDA_ARCHITECTURES=86-real;120-real" \
+            -DSTRATA_ENABLE_CUDA=ON -DSTRATA_GGML_CUDA=ON -DSTRATA_MMQ_KQUANTS=ON \
+            -DSTRATA_GGML_DIR="$PWD/engine/xolotl/third_party/llama.cpp" \
+            -DSTRATA_BUILD_TESTS=OFF -DSTRATA_BUILD_CONVERSATION_TESTS=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
+      - name: Build
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+        run: |
+          cmake --build build --target ${{ matrix.target }} -j "$(nproc)"
+          ccache -s | head -12
+          ls -la build/${{ matrix.target }}

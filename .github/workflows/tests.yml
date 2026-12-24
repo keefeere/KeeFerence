@@ -1,0 +1,51 @@
+name: Tests
+
+# The Python suites of this repository and the public-repository check. No GPU, no model, no weights are downloaded.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  public-check:
+    name: Nothing private in the tree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/check_public.py
+
+  unittest:
+    name: unittest (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: engine/xolotl/requirements.txt
+      - run: python -m pip install --disable-pip-version-check -r engine/xolotl/requirements.txt
+      - name: Repository tests
+        run: python -m unittest discover -s tests
+      - name: Serve tests touched by our changes
+        working-directory: engine/xolotl
+        run: >
+          python -m unittest
+          serve.test_reasoning_loop_recovery serve.test_loop_guard serve.test_telemetry_engine_share
+          serve.test_parallel_yield serve.test_monitor serve.test_restore_reasoning
