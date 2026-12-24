@@ -49,3 +49,27 @@ jobs:
           python -m unittest
           serve.test_reasoning_loop_recovery serve.test_loop_guard serve.test_telemetry_engine_share
           serve.test_parallel_yield serve.test_monitor serve.test_restore_reasoning
+
+  install:
+    name: install.sh, then the server answers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install from this checkout (no GPU on this runner, so no engine build)
+        env:
+          KEEFERENCE_SRC: ${{ github.workspace }}
+          KEEFERENCE_NO_UPDATE: '1'
+          KEEFERENCE_NO_BUILD: '1'
+          KEEFERENCE_NO_GPU_CHECK: '1'
+        run: sh install.sh
+      - name: Start it and ask for the model list
+        run: |
+          ~/.local/bin/keeference start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:9945/ && break; sleep 1; done
+          curl -fsS -o /dev/null http://127.0.0.1:9945/
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9945/v1/models)" = 401
+          curl -fsS -H "Authorization: Bearer $(~/.local/bin/keeference key)" http://127.0.0.1:9945/v1/models | tee models.json
+          grep -q '"data": \[\]' models.json
+      - if: failure()
+        run: cat server.log || true
