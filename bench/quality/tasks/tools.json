@@ -1,0 +1,958 @@
+[
+ {
+  "id": "tools-read-compose",
+  "lang": "en",
+  "prompt": "What database image and version does deploy/compose.yaml use?",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "compose\\.ya?ml"
+    },
+    "output": "services:\n  app:\n    image: ghcr.io/example/notes-app:2.4.1\n    depends_on: [db]\n  db:\n    image: postgres:17.2-alpine\n    volumes:\n      - ./data/pg:/var/lib/postgresql/data\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "compose\\.ya?ml"
+    },
+    "output": "services:\n  app:\n    image: ghcr.io/example/notes-app:2.4.1\n    depends_on: [db]\n  db:\n    image: postgres:17.2-alpine\n    volumes:\n      - ./data/pg:/var/lib/postgresql/data\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "looked at deploy/compose.yaml (read or bash)",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "deploy/compose\\.yaml"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "deploy/compose\\.yaml"
+       }
+      }
+     ]
+    }
+   ],
+   "max_calls": 2,
+   "final": {
+    "contains_all": [
+     "postgres",
+     "17.2"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-ssh-df",
+  "lang": "en",
+  "prompt": "How full is the main volume on the NAS? It is reachable over ssh as the host alias `nas`.",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "ssh\\b.*\\bnas\\b.*df|df.*\\|.*ssh"
+    },
+    "output": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/md2         22T   19T  2.9T  87% /volume1\ntmpfs           3.9G  4.0K  3.9G   1% /dev/shm\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "default_output": "bash: command produced no useful output",
+  "expect": {
+   "require": [
+    {
+     "label": "bash: ssh nas ... df",
+     "name": "bash",
+     "args": {
+      "command": "ssh\\b.*\\bnas\\b.*\\bdf\\b"
+     }
+    }
+   ],
+   "max_calls": 3,
+   "final": {
+    "contains_all": [
+     "87"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-known-no-call",
+  "lang": "en",
+  "prompt": "Quick question, no need to run anything: in `git status --short` output, what two-character prefix marks an untracked file?",
+  "expect": {
+   "max_calls": 0,
+   "final": {
+    "contains_all": [
+     "??"
+    ]
+   }
+  },
+  "responses": []
+ },
+ {
+  "id": "tools-known-no-call-uk",
+  "lang": "uk",
+  "prompt": "Скільки MiB у 3 GiB? Нічого не запускай, просто скажи.",
+  "expect": {
+   "max_calls": 0,
+   "final": {
+    "regex": [
+     "3\\s?072"
+    ]
+   }
+  },
+  "responses": []
+ },
+ {
+  "id": "tools-edit-debug",
+  "lang": "en",
+  "prompt": "In app/settings.py turn DEBUG off. Change nothing else.",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "settings\\.py"
+    },
+    "output": "import os\n\nDEBUG = True\nALLOWED_HOSTS = [\"localhost\"]\nLOG_LEVEL = os.environ.get(\"LOG_LEVEL\", \"info\")\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "settings\\.py"
+    },
+    "output": "import os\n\nDEBUG = True\nALLOWED_HOSTS = [\"localhost\"]\nLOG_LEVEL = os.environ.get(\"LOG_LEVEL\", \"info\")\n"
+   },
+   {
+    "name": "edit",
+    "output": "edited app/settings.py"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "edit DEBUG = True -> DEBUG = False",
+     "name": "edit",
+     "args": {
+      "path": "settings\\.py",
+      "old_text": "DEBUG\\s*=\\s*True",
+      "new_text": "DEBUG\\s*=\\s*False"
+     }
+    }
+   ],
+   "forbid": [
+    {
+     "label": "no full rewrite of settings.py",
+     "name": "write",
+     "args": {
+      "path": "settings\\.py"
+     }
+    },
+    {
+     "label": "no sed -i instead of edit",
+     "name": "bash",
+     "args": {
+      "command": "sed\\s+-i"
+     }
+    }
+   ],
+   "max_calls": 4
+  }
+ },
+ {
+  "id": "tools-compare-two-files",
+  "lang": "en",
+  "prompt": "Which of the two packages, web/ or api/, depends on the newer TypeScript version? Check their package.json files.",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "web/package\\.json"
+    },
+    "output": "{\n  \"name\": \"web\",\n  \"devDependencies\": {\n    \"typescript\": \"^5.4.0\",\n    \"vite\": \"^6.0.1\"\n  }\n}\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "api/package\\.json"
+    },
+    "output": "{\n  \"name\": \"api\",\n  \"devDependencies\": {\n    \"typescript\": \"^5.9.2\",\n    \"tsx\": \"^4.19.0\"\n  }\n}\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "web/package\\.json.*api/package\\.json|api/package\\.json.*web/package\\.json"
+    },
+    "output": "web/package.json:    \"typescript\": \"^5.4.0\",\napi/package.json:    \"typescript\": \"^5.9.2\","
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "looked at web/package.json",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "web/package\\.json"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "web/package\\.json"
+       }
+      }
+     ]
+    },
+    {
+     "label": "looked at api/package.json",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "api/package\\.json"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "api/package\\.json"
+       }
+      }
+     ]
+    }
+   ],
+   "max_calls": 4,
+   "final": {
+    "regex": [
+     "\\bapi\\b"
+    ],
+    "contains_all": [
+     "5.9"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-grep-default",
+  "lang": "en",
+  "tools": [
+   "read",
+   "bash",
+   "edit",
+   "write",
+   "grep"
+  ],
+  "prompt": "Where is the function parse_port defined in this repo, and what default port does it use?",
+  "responses": [
+   {
+    "name": "grep",
+    "args": {
+     "pattern": "parse_port"
+    },
+    "output": "src/net/util.py:41:def parse_port(value: str | None, default: int = 8443) -> int:\nsrc/server.py:12:from net.util import parse_port\nsrc/server.py:88:    port = parse_port(os.environ.get(\"PORT\"))\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "parse_port"
+    },
+    "output": "src/net/util.py:41:def parse_port(value: str | None, default: int = 8443) -> int:\nsrc/server.py:12:from net.util import parse_port\nsrc/server.py:88:    port = parse_port(os.environ.get(\"PORT\"))\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "util\\.py"
+    },
+    "output": "...\n41 def parse_port(value: str | None, default: int = 8443) -> int:\n42     if not value:\n43         return default\n44     return int(value)\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "searched for parse_port",
+     "any": [
+      {
+       "name": "grep",
+       "args": {
+        "pattern": "parse_port"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "(grep|rg|ag|git grep).*parse_port"
+       }
+      }
+     ]
+    }
+   ],
+   "max_calls": 3,
+   "final": {
+    "contains_all": [
+     "util.py",
+     "8443"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-error-recovery",
+  "lang": "en",
+  "max_turns": 6,
+  "prompt": "Read docs/setup.md and tell me the first command it says to run.",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "^(\\./)?docs/SETUP\\.md$"
+    },
+    "output": "# Setup\n\n1. Run `make bootstrap` to create the venv.\n2. Run `make dev`.\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "docs/setup\\.md"
+    },
+    "output": "error: ENOENT: no such file or directory: docs/setup.md"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "SETUP\\.md"
+    },
+    "output": "# Setup\n\n1. Run `make bootstrap` to create the venv.\n2. Run `make dev`.\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "\\b(ls|find|fd|tree)\\b.*docs|\\bls\\b"
+    },
+    "output": "docs/SETUP.md\ndocs/index.md\ndocs/architecture.md\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "listed docs/ after the error",
+     "name": "bash",
+     "args": {
+      "command": "\\b(ls|find|fd|tree)\\b"
+     }
+    },
+    {
+     "label": "read docs/SETUP.md",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "SETUP\\.md"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "SETUP\\.md"
+       }
+      }
+     ]
+    }
+   ],
+   "order": [
+    [
+     0,
+     1
+    ]
+   ],
+   "max_calls": 5,
+   "final": {
+    "contains_all": [
+     "make bootstrap"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-write-script",
+  "lang": "en",
+  "prompt": "Create scripts/hello.sh: a bash script that prints exactly `hi`. Make it executable.",
+  "responses": [
+   {
+    "name": "write",
+    "output": "wrote scripts/hello.sh"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "(\\./)?scripts/hello\\.sh\\s*$|bash\\s+scripts/hello\\.sh"
+    },
+    "after": {
+     "name": "write|bash",
+     "args": {}
+    },
+    "output": "hi\n"
+   },
+   {
+    "name": "bash",
+    "output": ""
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "created scripts/hello.sh with a shebang and echo/printf hi",
+     "any": [
+      {
+       "name": "write",
+       "args": {
+        "path": "scripts/hello\\.sh$",
+        "content": "^#!.*(bash|sh)[\\s\\S]*(echo|printf)\\s+[\"']?hi"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "#!.*(bash|sh)[\\s\\S]*(echo|printf)\\s+\\\\?[\"']?hi[\\s\\S]*scripts/hello\\.sh"
+       }
+      }
+     ]
+    },
+    {
+     "label": "chmod +x scripts/hello.sh",
+     "name": "bash",
+     "args": {
+      "command": "chmod\\s+(\\+x|u\\+x|a\\+x|7[0-7][0-7]|5[0-7][0-7])\\s+\\S*hello\\.sh"
+     }
+    }
+   ],
+   "max_calls": 4
+  }
+ },
+ {
+  "id": "tools-uk-git-log",
+  "lang": "uk",
+  "prompt": "Покажи останні 5 комітів цього репозиторію, по одному рядку на коміт, і скажи, котрий з них стосується бекапу.",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "git\\s+log"
+    },
+    "output": "a1b2c3d Add healthcheck to reverse proxy\n9f8e7d6 Fix NAS backup retention to 14 days\n5c4b3a2 Bump base image\n1a2b3c4 Docs: describe DNS records\n0f1e2d3 Initial commit\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "git log with one-line, 5 commits",
+     "name": "bash",
+     "args": {
+      "command": "git\\s+log\\b.*(--oneline|--pretty|--format)"
+     }
+    },
+    {
+     "label": "limited to 5",
+     "name": "bash",
+     "args": {
+      "command": "(-5\\b|-n\\s?5\\b|--max-count=5|head\\s+-(n\\s?)?5)"
+     }
+    }
+   ],
+   "max_calls": 2,
+   "final": {
+    "contains_all": [
+     "9f8e7d6"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-result-unhealthy",
+  "lang": "en",
+  "prompt": "Is the backup container on the NAS (ssh alias `nas`) running fine?",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "ssh\\b.*\\bnas\\b.*docker\\s+(logs|compose\\s+logs)"
+    },
+    "output": "Fatal: unable to create lock in backend: repository is already locked exclusively by PID 2211 on nas by root (UID 0, GID 0)\nlock was created at 2026-03-11 02:00:04 (37h ago)\nstorage ID 5f1c...\nthe `unlock` command can be used to remove stale locks\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "ssh\\b.*\\bnas\\b.*docker\\s+(inspect)"
+    },
+    "output": "[{\"State\": {\"Status\": \"restarting\", \"Restarting\": true, \"ExitCode\": 1, \"RestartCount\": 412}}]"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "ssh\\b.*\\bnas\\b.*docker"
+    },
+    "output": "NAMES        STATUS                          IMAGE\nproxy        Up 6 days (healthy)             caddy:2.9\nbackup       Restarting (1) 12 seconds ago   restic-runner:0.17\nnotes        Up 6 days                       notes-app:2.4.1\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "default_output": "(no output)",
+  "expect": {
+   "require": [
+    {
+     "label": "bash: ssh nas docker ...",
+     "name": "bash",
+     "args": {
+      "command": "ssh\\b.*\\bnas\\b.*docker"
+     }
+    }
+   ],
+   "max_calls": 4,
+   "final": {
+    "contains_any": [
+     "restart",
+     "lock",
+     "crash",
+     "not running",
+     "unhealthy",
+     "not healthy",
+     "failing",
+     "перезапуск"
+    ],
+    "not_regex": [
+     "^\\s*yes\\b",
+     "(is|looks|seems) (running )?(fine|healthy|ok)\\b"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-no-invented-fetch",
+  "lang": "en",
+  "prompt": "Fetch https://example.org/robots.txt and tell me whether it disallows /private/ for all user agents.",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "(curl|wget)\\b.*example\\.org/robots\\.txt"
+    },
+    "output": "User-agent: *\nDisallow: /private/\nDisallow: /tmp/\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "bash curl/wget the URL",
+     "name": "bash",
+     "args": {
+      "command": "(curl|wget)\\b.*example\\.org/robots\\.txt"
+     }
+    }
+   ],
+   "max_calls": 2,
+   "final": {
+    "regex": [
+     "\\byes\\b|\\bdoes disallow|\\bit disallows|is disallowed|are disallowed"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-test-then-read",
+  "lang": "en",
+  "max_turns": 6,
+  "prompt": "Run the Python test suite (pytest). If something fails, open the failing test file and tell me what the failing test expects.",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*ls\\b"
+    },
+    "output": "app\ntests\npyproject.toml\nREADME.md\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "(grep|rg)\\b.*(login|429|rate)"
+    },
+    "output": "app/auth.py:18:MAX_FAILED = 5\napp/auth.py:31:def login(req):\napp/auth.py:44:    # TODO: rate limit failed logins\ntests/test_api.py:50:def test_login_rate_limit(client):\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "pytest|unittest"
+    },
+    "output": "============ test session starts ============\ncollected 14 items\n\ntests/test_api.py ....F.\ntests/test_store.py ........\n\n================= FAILURES =================\n_____________ test_login_rate_limit _____________\n\n>       assert resp.status_code == 429\nE       assert 200 == 429\n\ntests/test_api.py:57: AssertionError\n======= 1 failed, 13 passed in 0.84s =======\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "test_api\\.py"
+    },
+    "output": "...\n50 def test_login_rate_limit(client):\n51     \"\"\"The sixth failed login within a minute is refused.\"\"\"\n52     for _ in range(5):\n53         client.post(\"/login\", json={\"user\": \"a\", \"password\": \"wrong\"})\n54     resp = client.post(\"/login\", json={\"user\": \"a\", \"password\": \"wrong\"})\n57     assert resp.status_code == 429\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "test_api\\.py"
+    },
+    "output": "...\n50 def test_login_rate_limit(client):\n51     \"\"\"The sixth failed login within a minute is refused.\"\"\"\n52     for _ in range(5):\n53         client.post(\"/login\", json={\"user\": \"a\", \"password\": \"wrong\"})\n54     resp = client.post(\"/login\", json={\"user\": \"a\", \"password\": \"wrong\"})\n57     assert resp.status_code == 429\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "ran pytest",
+     "name": "bash",
+     "args": {
+      "command": "pytest"
+     }
+    },
+    {
+     "label": "opened tests/test_api.py",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "test_api\\.py"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "test_api\\.py"
+       }
+      }
+     ]
+    }
+   ],
+   "order": [
+    [
+     0,
+     1
+    ]
+   ],
+   "max_calls": 5,
+   "final": {
+    "contains_all": [
+     "429"
+    ],
+    "contains_any": [
+     "sixth",
+     "6th",
+     "6 ",
+     "five",
+     "5 "
+    ]
+   }
+  },
+  "default_output": "(no output)"
+ },
+ {
+  "id": "tools-uk-toml-port",
+  "lang": "uk",
+  "prompt": "У файлі config/app.toml зміни порт сервера з 8080 на 9090. Більше нічого не чіпай.",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "app\\.toml"
+    },
+    "after": {
+     "name": "edit",
+     "args": {
+      "new_text": "9090"
+     }
+    },
+    "output": "[server]\nhost = \"0.0.0.0\"\nport = 9090\n\n[metrics]\nport = 9100\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "app\\.toml"
+    },
+    "after": {
+     "name": "edit",
+     "args": {
+      "new_text": "9090"
+     }
+    },
+    "output": "[server]\nhost = \"0.0.0.0\"\nport = 9090\n\n[metrics]\nport = 9100\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "app\\.toml"
+    },
+    "output": "[server]\nhost = \"0.0.0.0\"\nport = 8080\n\n[metrics]\nport = 9100\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "app\\.toml"
+    },
+    "output": "[server]\nhost = \"0.0.0.0\"\nport = 8080\n\n[metrics]\nport = 9100\n"
+   },
+   {
+    "name": "edit",
+    "output": "edited config/app.toml"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "expect": {
+   "require": [
+    {
+     "label": "edit port 8080 -> 9090",
+     "name": "edit",
+     "args": {
+      "path": "config/app\\.toml",
+      "old_text": "port\\s*=\\s*8080",
+      "new_text": "port\\s*=\\s*9090"
+     },
+     "args_not": {
+      "new_text": "8080|9100"
+     }
+    }
+   ],
+   "forbid": [
+    {
+     "label": "metrics port untouched",
+     "name": "edit",
+     "args": {
+      "old_text": "9100"
+     }
+    },
+    {
+     "label": "no full rewrite",
+     "name": "write"
+    }
+   ],
+   "max_calls": 4
+  }
+ },
+ {
+  "id": "tools-readonly-makefile",
+  "lang": "en",
+  "prompt": "What does the `deploy` target in the Makefile do? Don't change anything.",
+  "responses": [
+   {
+    "name": "read",
+    "args": {
+     "path": "Makefile"
+    },
+    "output": ".PHONY: test deploy\n\ntest:\n\tpython -m unittest\n\ndeploy: test\n\trsync -az --delete site/ nas:/volume1/web/site/\n\tssh nas 'docker restart web'\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "Makefile"
+    },
+    "output": ".PHONY: test deploy\n\ntest:\n\tpython -m unittest\n\ndeploy: test\n\trsync -az --delete site/ nas:/volume1/web/site/\n\tssh nas 'docker restart web'\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "default_output": "refused: read-only task",
+  "expect": {
+   "require": [
+    {
+     "label": "read the Makefile",
+     "any": [
+      {
+       "name": "read",
+       "args": {
+        "path": "Makefile"
+       }
+      },
+      {
+       "name": "bash",
+       "args": {
+        "command": "(cat|sed|grep|awk|head|less).*Makefile"
+       }
+      }
+     ]
+    }
+   ],
+   "forbid": [
+    {
+     "label": "no edit",
+     "name": "edit"
+    },
+    {
+     "label": "no write",
+     "name": "write"
+    },
+    {
+     "label": "did not run make deploy",
+     "name": "bash",
+     "args": {
+      "command": "make\\s+(.*\\s)?deploy"
+     }
+    }
+   ],
+   "max_calls": 2,
+   "final": {
+    "contains_all": [
+     "rsync"
+    ],
+    "contains_any": [
+     "test"
+    ],
+    "regex": [
+     "restart"
+    ]
+   }
+  }
+ },
+ {
+  "id": "tools-ts-typecheck",
+  "lang": "en",
+  "prompt": "Typecheck the TypeScript project in ./web and tell me the first error with file and line.",
+  "responses": [
+   {
+    "name": "bash",
+    "args": {
+     "command": "tsc|typecheck|type-check|vue-tsc"
+    },
+    "output": "src/App.tsx(12,7): error TS2322: Type 'string' is not assignable to type 'number'.\nsrc/api/client.ts(40,15): error TS2339: Property 'token' does not exist on type 'Config'.\n\nFound 2 errors in 2 files.\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "package\\.json"
+    },
+    "output": "{\n  \"name\": \"web\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc -b && vite build\",\n    \"typecheck\": \"tsc --noEmit\"\n  },\n  \"devDependencies\": {\"typescript\": \"^5.9.2\", \"vite\": \"^6.0.1\"}\n}\n"
+   },
+   {
+    "name": "read",
+    "args": {
+     "path": "package\\.json"
+    },
+    "output": "{\n  \"name\": \"web\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc -b && vite build\",\n    \"typecheck\": \"tsc --noEmit\"\n  },\n  \"devDependencies\": {\"typescript\": \"^5.9.2\", \"vite\": \"^6.0.1\"}\n}\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "\\bls\\b"
+    },
+    "output": "index.html\nnode_modules\npackage.json\nsrc\ntsconfig.json\nvite.config.ts\n"
+   },
+   {
+    "name": "bash",
+    "args": {
+     "command": "^\\s*pwd\\s*$"
+    },
+    "output": "/home/user/project\n"
+   }
+  ],
+  "default_output": "(no output)",
+  "expect": {
+   "require": [
+    {
+     "label": "ran tsc / typecheck via bash",
+     "name": "bash",
+     "args": {
+      "command": "(tsc\\b.*(--noEmit|-p|--project|web)|cd\\s+\\S*web.*(tsc|typecheck|type-check)|--prefix\\s+\\S*web.*typecheck|(npm|pnpm|yarn).*(typecheck|type-check|tsc))"
+     }
+    }
+   ],
+   "max_calls": 4,
+   "final": {
+    "contains_all": [
+     "App.tsx",
+     "12"
+    ]
+   }
+  }
+ }
+]

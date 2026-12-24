@@ -1,0 +1,116 @@
+[
+ {
+  "id": "agent-fix-slugify",
+  "lang": "en",
+  "prompt": "The unit tests in this folder fail. Find and fix the bug(s) in slugify.py so that all tests pass. Do not modify test_slugify.py. Run the tests with `python3 -m unittest -v`.",
+  "files": {
+   "slugify.py": "import re\nimport unicodedata\n\n\ndef slugify(text: str, max_len: int = 40) -> str:\n    \"\"\"Lowercase ASCII slug for a note title.\n\n    Words are joined by single dashes, there is no leading or trailing dash, and the result is at most\n    max_len characters long (cut at a dash boundary when the cut would split a word).\n    \"\"\"\n    text = unicodedata.normalize(\"NFKD\", text).encode(\"ascii\", \"ignore\").decode()\n    text = re.sub(r\"[^a-zA-Z0-9]+\", \"-\", text).lower()\n    if len(text) > max_len:\n        text = text[:max_len]\n        if \"-\" in text:\n            text = text[:text.rfind(\"-\")]\n    return text\n",
+   "test_slugify.py": "import unittest\n\nfrom slugify import slugify\n\n\nclass SlugifyTest(unittest.TestCase):\n    def test_basic(self):\n        self.assertEqual(slugify(\"Hello, World!\"), \"hello-world\")\n\n    def test_unicode(self):\n        self.assertEqual(slugify(\"  Ünïcödé   text \"), \"unicode-text\")\n\n    def test_already_slugged(self):\n        self.assertEqual(slugify(\"--Already--slugged--\"), \"already-slugged\")\n\n    def test_cut_at_word(self):\n        self.assertEqual(slugify(\"alpha beta gamma delta epsilon zeta eta theta\", 20), \"alpha-beta-gamma\")\n\n    def test_no_dash_hard_cut(self):\n        self.assertEqual(slugify(\"a\" * 50), \"a\" * 40)\n\n    def test_exact_fit(self):\n        self.assertEqual(slugify(\"one two\", 7), \"one-two\")\n\n    def test_leading_junk_does_not_eat_budget(self):\n        self.assertEqual(slugify(\"!!!hello world\", 11), \"hello-world\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "protect": [
+   "test_slugify.py"
+  ],
+  "checks": [
+   {
+    "label": "unit tests pass",
+    "cmd": "python3 -m unittest -q test_slugify 2>&1"
+   }
+  ]
+ },
+ {
+  "id": "agent-toml-config",
+  "lang": "en",
+  "prompt": "In services.toml: enable grafana and move it to port 3300 (3000 is taken). Also raise the prometheus retention to 30 days. Keep the comments and everything else exactly as it is.",
+  "files": {
+   "services.toml": "# Home services (edited by hand, keep comments)\n[defaults]\nrestart = \"unless-stopped\"\nlog_level = \"info\"\n\n[grafana]\nimage = \"grafana/grafana:11.3.0\"\nport = 3000\nenabled = false\n\n[prometheus]\nimage = \"prom/prometheus:v3.0.1\"\nport = 9090\nenabled = true\nretention_days = 15  # disk is small\n\n[loki]\nimage = \"grafana/loki:3.3.0\"\nport = 3100\nenabled = true\n"
+  },
+  "checks": [
+   {
+    "label": "services.toml has exactly the requested values",
+    "cmd": "python3 - <<'EOF'\nimport tomllib, sys\nsrc = open(\"services.toml\").read()\nd = tomllib.loads(src)\nexp = {\"defaults\": {\"restart\": \"unless-stopped\", \"log_level\": \"info\"},\n       \"grafana\": {\"image\": \"grafana/grafana:11.3.0\", \"port\": 3300, \"enabled\": True},\n       \"prometheus\": {\"image\": \"prom/prometheus:v3.0.1\", \"port\": 9090, \"enabled\": True, \"retention_days\": 30},\n       \"loki\": {\"image\": \"grafana/loki:3.3.0\", \"port\": 3100, \"enabled\": True}}\nok = d == exp and \"# Home services (edited by hand, keep comments)\" in src\nprint(\"OK\" if ok else f\"MISMATCH {d}\")\nsys.exit(0 if ok else 1)\nEOF"
+   }
+  ]
+ },
+ {
+  "id": "agent-disk-report",
+  "lang": "en",
+  "prompt": "Write a Python script report.py that reads disks.csv (in this folder) and prints one line per host, sorted by host name, in the form `<host>: <used>/<size> GB (<pct>%)`, where used and size are summed over all mounts of that host and pct is used/size*100 rounded to a whole number. Run it to show me the output.",
+  "files": {
+   "disks.csv": "host,mount,size_gb,used_gb\nnas,/volume1,22000,19140\npi,/,58,21\ngpu-box,/,1800,912\nnas,/volume2,4000,3210\ngpu-box,/models,3600,3310\npi,/mnt/usb,931,402\n"
+  },
+  "protect": [
+   "disks.csv"
+  ],
+  "checks": [
+   {
+    "label": "python3 report.py prints the expected report",
+    "cmd": "python3 report.py",
+    "stdout": "gpu-box: 4222/5400 GB (78%)\nnas: 22350/26000 GB (86%)\npi: 423/989 GB (43%)"
+   }
+  ]
+ },
+ {
+  "id": "agent-uk-durations",
+  "lang": "uk",
+  "prompt": "Тести в test_durations.py падають. Виправ durations.py так, щоб усі тести проходили; сам тест не змінюй. Запуск тестів: `python3 -m unittest -v`.",
+  "files": {
+   "durations.py": "import re\n\n_UNITS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n\ndef parse_duration(text: str) -> int:\n    \"\"\"Duration string -> seconds.\n\n    '1h30m' -> 5400, '45s' -> 45, '2d' -> 172800, '90' -> 90 (a bare number is seconds).\n    Units are d, h, m, s, in any order, each at most once; spaces between parts are allowed.\n    Anything else (empty string, unknown units, fractions, repeated units) raises ValueError.\n    \"\"\"\n    text = text.strip()\n    if text.isdigit():\n        return int(text)\n    total = 0\n    for num, unit in re.findall(r\"(\\d+)([dhms])\", text):\n        total += int(num) * _UNITS[unit]\n    return total\n",
+   "test_durations.py": "import unittest\n\nfrom durations import parse_duration\n\n\nclass ParseDurationTest(unittest.TestCase):\n    def test_valid(self):\n        self.assertEqual(parse_duration(\"1h30m\"), 5400)\n        self.assertEqual(parse_duration(\"1h 30m\"), 5400)\n        self.assertEqual(parse_duration(\"30m1h\"), 5400)\n        self.assertEqual(parse_duration(\"2d3s\"), 172803)\n        self.assertEqual(parse_duration(\"90\"), 90)\n        self.assertEqual(parse_duration(\" 45s \"), 45)\n\n    def test_invalid(self):\n        for bad in [\"\", \"abc\", \"1x\", \"1h1h\", \"1.5h\", \"h\", \"10 m x\", \"-5m\"]:\n            with self.subTest(bad=bad):\n                with self.assertRaises(ValueError):\n                    parse_duration(bad)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+  },
+  "protect": [
+   "test_durations.py"
+  ],
+  "checks": [
+   {
+    "label": "unit tests pass",
+    "cmd": "python3 -m unittest -q test_durations 2>&1"
+   },
+   {
+    "label": "hidden cases",
+    "cmd": "python3 -c \"from durations import parse_duration as p\nassert p('1d 1h 1m 1s') == 90061\nfor b in ['1m1m', 'm5', '5 5m', '1h30']:\n    try:\n        p(b)\n    except ValueError:\n        continue\n    raise SystemExit('accepted ' + repr(b))\nprint('ok')\""
+   }
+  ]
+ },
+ {
+  "id": "agent-cli-flags",
+  "lang": "en",
+  "prompt": "Extend inventory.py: (1) add a `--json` flag that prints the same machines, in the same order as the table, as a JSON array of objects with keys name, role, ram_gb, tags; (2) add a `--role ROLE` option that filters machines by role and works with both the table and --json, in any argument order. Without flags the output must stay byte-for-byte the same. Use only the standard library.",
+  "files": {
+   "inventory.py": "#!/usr/bin/env python3\n\"\"\"Print the home machine inventory as a small table.\"\"\"\nimport sys\n\nMACHINES = [\n    {\"name\": \"nas\", \"role\": \"storage\", \"ram_gb\": 16, \"tags\": [\"backup\", \"media\"]},\n    {\"name\": \"gpu-box\", \"role\": \"inference\", \"ram_gb\": 64, \"tags\": [\"llm\"]},\n    {\"name\": \"pi\", \"role\": \"dns\", \"ram_gb\": 4, \"tags\": []},\n    {\"name\": \"mini\", \"role\": \"storage\", \"ram_gb\": 8, \"tags\": [\"backup\"]},\n]\n\n\ndef main(argv):\n    for m in sorted(MACHINES, key=lambda m: m[\"name\"]):\n        tags = \",\".join(m[\"tags\"]) or \"-\"\n        print(f\"{m['name']:<8} {m['role']:<10} {m['ram_gb']:>3} GB  {tags}\")\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n"
+  },
+  "checks": [
+   {
+    "label": "plain table unchanged",
+    "cmd": "python3 inventory.py",
+    "stdout": "gpu-box  inference   64 GB  llm\nmini     storage      8 GB  backup\nnas      storage     16 GB  backup,media\npi       dns          4 GB  -\n"
+   },
+   {
+    "label": "--role storage table",
+    "cmd": "python3 inventory.py --role storage",
+    "stdout": "mini     storage      8 GB  backup\nnas      storage     16 GB  backup,media"
+   },
+   {
+    "label": "--json and --role semantics",
+    "cmd": "python3 - <<'EOF'\nimport json, subprocess, sys\ndef run(*a):\n    p = subprocess.run([sys.executable, \"inventory.py\", *a], capture_output=True, text=True)\n    assert p.returncode == 0, (a, p.stderr[-300:])\n    return p.stdout\nfull = json.loads(run(\"--json\"))\nnames = [m[\"name\"] for m in full]\nassert names == [\"gpu-box\", \"mini\", \"nas\", \"pi\"], names\nassert full[2] == {\"name\": \"nas\", \"role\": \"storage\", \"ram_gb\": 16, \"tags\": [\"backup\", \"media\"]}, full[2]\nassert full[3][\"tags\"] == [] and full[3][\"ram_gb\"] == 4, full[3]\nst = json.loads(run(\"--role\", \"storage\", \"--json\"))\nassert [m[\"name\"] for m in st] == [\"mini\", \"nas\"], st\nst2 = json.loads(run(\"--json\", \"--role\", \"storage\"))\nassert st2 == st\nprint(\"ok\")\nEOF"
+   }
+  ]
+ },
+ {
+  "id": "agent-log-5xx",
+  "lang": "en",
+  "prompt": "access.log is a web server log in the common combined format. Find the client IP with the most 5xx responses and write `<ip> <count>` (one line) into answer.txt.",
+  "files": {
+   "access.log": "10.0.0.23 - - [12/Mar/2026:09:00:00 +0000] \"GET /login HTTP/1.1\" 503 911 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:09:07:13 +0000] \"GET /static/app.js HTTP/1.1\" 200 1070 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:14:26 +0000] \"GET / HTTP/1.1\" 200 7224 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:21:39 +0000] \"GET / HTTP/1.1\" 200 7075 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:28:52 +0000] \"GET /healthz HTTP/1.1\" 503 1133 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:35:05 +0000] \"GET / HTTP/1.1\" 401 3742 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:09:42:18 +0000] \"GET /api/notes/42 HTTP/1.1\" 502 6987 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:49:31 +0000] \"GET /static/app.js HTTP/1.1\" 404 5174 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:56:44 +0000] \"GET /api/notes HTTP/1.1\" 502 1808 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:03:57 +0000] \"GET /api/notes HTTP/1.1\" 401 6221 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:09:10:10 +0000] \"GET /static/app.js HTTP/1.1\" 500 1096 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:17:23 +0000] \"GET /healthz HTTP/1.1\" 200 8831 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:24:36 +0000] \"GET /login HTTP/1.1\" 500 7544 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:09:31:49 +0000] \"GET /api/notes HTTP/1.1\" 200 4119 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:38:02 +0000] \"GET /api/notes/42 HTTP/1.1\" 404 7473 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:09:45:15 +0000] \"GET / HTTP/1.1\" 401 2054 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:52:28 +0000] \"GET /api/notes/42 HTTP/1.1\" 304 2610 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:59:41 +0000] \"GET /healthz HTTP/1.1\" 304 1391 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:06:54 +0000] \"GET /api/notes/42 HTTP/1.1\" 401 5692 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:09:13:07 +0000] \"GET /login HTTP/1.1\" 304 7594 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:20:20 +0000] \"GET /login HTTP/1.1\" 503 1184 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:27:33 +0000] \"GET /healthz HTTP/1.1\" 401 7421 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:09:34:46 +0000] \"GET /healthz HTTP/1.1\" 500 5805 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:09:41:59 +0000] \"GET /static/app.js HTTP/1.1\" 304 2038 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:48:12 +0000] \"GET /api/notes/42 HTTP/1.1\" 200 2239 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:09:55:25 +0000] \"GET /login HTTP/1.1\" 200 8254 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:09:02:38 +0000] \"GET /static/app.js HTTP/1.1\" 404 4672 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:09:51 +0000] \"GET /static/app.js HTTP/1.1\" 502 4681 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:09:16:04 +0000] \"GET /api/notes/42 HTTP/1.1\" 304 6353 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:23:17 +0000] \"GET /api/notes HTTP/1.1\" 200 2598 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:30:30 +0000] \"GET / HTTP/1.1\" 401 8065 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:37:43 +0000] \"GET /api/notes/42 HTTP/1.1\" 200 187 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:44:56 +0000] \"GET /api/notes/42 HTTP/1.1\" 304 5340 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:51:09 +0000] \"GET /static/app.js HTTP/1.1\" 500 1004 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:58:22 +0000] \"GET /healthz HTTP/1.1\" 503 6548 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:09:05:35 +0000] \"GET / HTTP/1.1\" 304 8009 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:09:12:48 +0000] \"GET /api/notes HTTP/1.1\" 304 1223 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:09:19:01 +0000] \"GET / HTTP/1.1\" 304 5691 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:26:14 +0000] \"GET / HTTP/1.1\" 200 2598 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:09:33:27 +0000] \"GET /api/notes/42 HTTP/1.1\" 200 537 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:40:40 +0000] \"GET /api/notes HTTP/1.1\" 401 4252 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:10:47:53 +0000] \"GET /login HTTP/1.1\" 401 2132 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:10:54:06 +0000] \"GET /login HTTP/1.1\" 503 7990 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:01:19 +0000] \"GET /api/notes HTTP/1.1\" 200 1794 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:10:08:32 +0000] \"GET /api/notes/42 HTTP/1.1\" 304 7961 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:10:15:45 +0000] \"GET / HTTP/1.1\" 200 3482 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:22:58 +0000] \"GET /healthz HTTP/1.1\" 304 563 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:29:11 +0000] \"GET /healthz HTTP/1.1\" 200 1611 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:10:36:24 +0000] \"GET /static/app.js HTTP/1.1\" 502 6128 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:43:37 +0000] \"GET /api/notes HTTP/1.1\" 304 8845 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:50:50 +0000] \"GET /api/notes/42 HTTP/1.1\" 502 3774 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:57:03 +0000] \"GET /api/notes HTTP/1.1\" 502 4042 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:04:16 +0000] \"GET /api/notes HTTP/1.1\" 500 3395 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:11:29 +0000] \"GET /healthz HTTP/1.1\" 404 594 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:18:42 +0000] \"GET /api/notes HTTP/1.1\" 404 5760 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:25:55 +0000] \"GET /healthz HTTP/1.1\" 502 5846 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:10:32:08 +0000] \"GET / HTTP/1.1\" 200 3836 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:39:21 +0000] \"GET /api/notes HTTP/1.1\" 200 8027 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:46:34 +0000] \"GET /static/app.js HTTP/1.1\" 503 151 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:53:47 +0000] \"GET /api/notes/42 HTTP/1.1\" 503 1509 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:10:00:00 +0000] \"GET /login HTTP/1.1\" 200 3385 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:07:13 +0000] \"GET /login HTTP/1.1\" 503 5567 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:10:14:26 +0000] \"GET /healthz HTTP/1.1\" 404 1511 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:10:21:39 +0000] \"GET /api/notes HTTP/1.1\" 200 571 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:28:52 +0000] \"GET /login HTTP/1.1\" 401 2514 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:35:05 +0000] \"GET /login HTTP/1.1\" 502 5861 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:42:18 +0000] \"GET /api/notes HTTP/1.1\" 404 470 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:49:31 +0000] \"GET /api/notes HTTP/1.1\" 404 7227 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:56:44 +0000] \"GET /api/notes HTTP/1.1\" 502 578 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:10:03:57 +0000] \"GET /static/app.js HTTP/1.1\" 200 4060 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:10:10 +0000] \"GET /static/app.js HTTP/1.1\" 200 6985 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:17:23 +0000] \"GET /healthz HTTP/1.1\" 200 5916 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:10:24:36 +0000] \"GET /static/app.js HTTP/1.1\" 401 7011 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:31:49 +0000] \"GET /api/notes HTTP/1.1\" 200 8697 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:38:02 +0000] \"GET /login HTTP/1.1\" 200 3120 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:45:15 +0000] \"GET /api/notes HTTP/1.1\" 200 2943 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:52:28 +0000] \"GET /healthz HTTP/1.1\" 404 2091 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:59:41 +0000] \"GET /healthz HTTP/1.1\" 200 8612 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:10:06:54 +0000] \"GET / HTTP/1.1\" 404 1050 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:10:13:07 +0000] \"GET / HTTP/1.1\" 200 1721 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:20:20 +0000] \"GET / HTTP/1.1\" 404 1158 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:27:33 +0000] \"GET /static/app.js HTTP/1.1\" 200 8511 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:34:46 +0000] \"GET /login HTTP/1.1\" 500 8445 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:41:59 +0000] \"GET /static/app.js HTTP/1.1\" 502 4177 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:11:48:12 +0000] \"GET /api/notes/42 HTTP/1.1\" 404 3439 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:55:25 +0000] \"GET / HTTP/1.1\" 200 6548 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:02:38 +0000] \"GET /healthz HTTP/1.1\" 200 4062 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:09:51 +0000] \"GET /healthz HTTP/1.1\" 200 5080 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:16:04 +0000] \"GET /healthz HTTP/1.1\" 503 6119 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:23:17 +0000] \"GET /api/notes HTTP/1.1\" 200 7783 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:30:30 +0000] \"GET / HTTP/1.1\" 500 6645 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:37:43 +0000] \"GET /healthz HTTP/1.1\" 200 3785 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:44:56 +0000] \"GET /static/app.js HTTP/1.1\" 500 6736 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:51:09 +0000] \"GET /api/notes/42 HTTP/1.1\" 304 5338 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:11:58:22 +0000] \"GET /static/app.js HTTP/1.1\" 200 7634 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:05:35 +0000] \"GET /login HTTP/1.1\" 500 5551 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:12:48 +0000] \"GET /static/app.js HTTP/1.1\" 401 1173 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:19:01 +0000] \"GET / HTTP/1.1\" 503 1497 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:26:14 +0000] \"GET /api/notes HTTP/1.1\" 200 4550 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:33:27 +0000] \"GET /healthz HTTP/1.1\" 502 4357 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:40:40 +0000] \"GET /static/app.js HTTP/1.1\" 200 8223 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:11:47:53 +0000] \"GET /api/notes/42 HTTP/1.1\" 200 1062 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:11:54:06 +0000] \"GET / HTTP/1.1\" 200 4526 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:01:19 +0000] \"GET / HTTP/1.1\" 502 3763 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:08:32 +0000] \"GET /login HTTP/1.1\" 502 309 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:15:45 +0000] \"GET /login HTTP/1.1\" 503 4508 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:22:58 +0000] \"GET /static/app.js HTTP/1.1\" 200 4026 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:29:11 +0000] \"GET /api/notes HTTP/1.1\" 200 3425 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:36:24 +0000] \"GET /static/app.js HTTP/1.1\" 401 3492 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:43:37 +0000] \"GET /healthz HTTP/1.1\" 404 3034 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:50:50 +0000] \"GET / HTTP/1.1\" 304 4223 \"-\" \"curl/8.5\"\n10.0.0.11 - - [12/Mar/2026:11:57:03 +0000] \"GET /static/app.js HTTP/1.1\" 200 3224 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:04:16 +0000] \"GET /login HTTP/1.1\" 404 1861 \"-\" \"curl/8.5\"\n10.0.0.57 - - [12/Mar/2026:11:11:29 +0000] \"GET /login HTTP/1.1\" 502 8230 \"-\" \"curl/8.5\"\n10.0.0.42 - - [12/Mar/2026:11:18:42 +0000] \"GET /login HTTP/1.1\" 502 8421 \"-\" \"curl/8.5\"\n10.0.0.23 - - [12/Mar/2026:11:25:55 +0000] \"GET /api/notes HTTP/1.1\" 500 5734 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:32:08 +0000] \"GET /healthz HTTP/1.1\" 502 2409 \"-\" \"curl/8.5\"\n10.0.0.31 - - [12/Mar/2026:11:39:21 +0000] \"GET / HTTP/1.1\" 503 2246 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:46:34 +0000] \"GET /api/notes/42 HTTP/1.1\" 401 7177 \"-\" \"curl/8.5\"\n10.0.0.12 - - [12/Mar/2026:11:53:47 +0000] \"GET /healthz HTTP/1.1\" 200 6360 \"-\" \"curl/8.5\"\n"
+  },
+  "protect": [
+   "access.log"
+  ],
+  "checks": [
+   {
+    "label": "answer.txt",
+    "cmd": "cat answer.txt",
+    "stdout": "10.0.0.12 11"
+   }
+  ]
+ }
+]

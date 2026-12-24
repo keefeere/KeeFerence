@@ -1,0 +1,6 @@
+[
+  {"id": "lc30k-needle", "lang": "en", "tokens": 30000, "kind": "needle", "depth": 0.62},
+  {"id": "lc30k-code-const", "lang": "en", "tokens": 30000, "kind": "code_const"},
+  {"id": "lc100k-two-needles", "lang": "en", "tokens": 100000, "kind": "multi_needle"},
+  {"id": "lc100k-code-where", "lang": "en", "tokens": 100000, "kind": "code_where"}
+]

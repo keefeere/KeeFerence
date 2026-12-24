@@ -1,0 +1,18 @@
+{
+  "front_port": 8180,
+  "backend_host": "127.0.0.1",
+  "default_family": "example",
+  "families": {
+    "example": {
+      "id": "example",
+      "engine": "echo-backend",
+      "model_name": "example-model",
+      "argv": ["python3", "{cwd}/fake_backend.py", "--port", "{port}", "--host", "{host}"],
+      "port": 8191,
+      "health_path": "/health",
+      "models_path": "/v1/models",
+      "ready_timeout": 30,
+      "aliases": ["example", "fake"]
+    }
+  }
+}

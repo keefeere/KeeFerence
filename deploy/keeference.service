@@ -1,0 +1,37 @@
+# systemd user unit for the KeeFerence server.
+#
+# Install:
+#   cp deploy/keeference.service ~/.config/systemd/user/
+#   cp deploy/keeference.env.example ~/.config/keeference/env   # then edit; set KEEFERENCE_HOME
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now keeference.service
+#
+# Why Conflicts. KeeFerence loads models onto the GPU itself. If another unit holds the same
+# GPU at that moment, the result is not a model switch but two owners of the VRAM. List every
+# inference unit of your host here, or in a drop-in:
+#   ~/.config/systemd/user/keeference.service.d/conflicts.conf
+#     [Unit]
+#     Conflicts=my-other-engine.service
+#
+# The server listens on loopback unless KEEFERENCE_BIND_HOST says otherwise, and requires the
+# key from front-token.txt (Authorization header, or `?key=` for a link from a dashboard). The
+# page is served without a key, data and switching are not; the page removes `?key=` from the
+# address bar at once. Never expose it to the WAN: LAN + ACL only.
+
+[Unit]
+Description=KeeFerence hybrid engine (Xolotl + multi-model switch_on_request)
+After=network.target
+Conflicts=xolotl.service strata.service polystrata.service llama.service
+
+[Service]
+Type=simple
+EnvironmentFile=-%h/.config/keeference/env
+ExecStart=/bin/sh -c 'exec /bin/sh "$${KEEFERENCE_HOME:-$$HOME/KeeFerence}/deploy/run-keeference.sh"'
+Restart=no
+TimeoutStopSec=90
+TimeoutStopFailureMode=kill
+KillMode=control-group
+UMask=0077
+
+[Install]
+WantedBy=default.target

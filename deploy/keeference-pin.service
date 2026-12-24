@@ -1,0 +1,34 @@
+# Keeps the running PolyStrata engine's PLE table (~13 GiB for Qwen4-35B-A3B) locked in RAM, so a game or another
+# memory-hungry program cannot evict it and make the engine read it from disk on every token.
+# Install (root; the script is copied so that root never runs a file the user can edit):
+#   sudo install -m 0755 -o root -g root deploy/pin-model-pages.py /usr/local/libexec/keeference-pin-model
+#   sudo install -m 0644 -o root -g root deploy/keeference-pin.service /etc/systemd/system/keeference-pin.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now keeference-pin.service
+# Off: sudo systemctl disable --now keeference-pin.service (the pages are unlocked at once).
+[Unit]
+Description=Lock the running KeeFerence engine's PLE table in RAM
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/keeference-pin-model --follow-engine --interval 30 --keep-free-gib 8
+Restart=on-failure
+RestartSec=30
+Nice=10
+IOSchedulingClass=idle
+LimitMEMLOCK=infinity
+CapabilityBoundingSet=CAP_IPC_LOCK CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

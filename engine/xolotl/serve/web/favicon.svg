@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="KeeFerence frog with a big brain">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#122a25"/><stop offset="1" stop-color="#071311"/></linearGradient>
+    <linearGradient id="frog" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#65db82"/><stop offset="1" stop-color="#168b62"/></linearGradient>
+    <linearGradient id="brain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d8ff9b"/><stop offset="1" stop-color="#6bd984"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="260" r="207" fill="#103c31" stroke="#29654f" stroke-width="5"/>
+  <!-- Wide frog head with raised eye sockets -->
+  <path d="M76 314c0-42 15-75 41-96-4-37 17-68 51-68 27 0 46 17 51 39h74c5-22 24-39 51-39 34 0 55 31 51 68 26 21 41 54 41 96 0 69-72 117-180 117S76 383 76 314Z" fill="url(#frog)" stroke="#0b604a" stroke-width="9"/>
+  <!-- Oversized, two-lobed brain -->
+  <path d="M256 89c-15-25-54-28-74-7-28-9-54 10-57 36-29 5-42 29-34 53-14 21-2 49 20 54 11 25 41 30 60 17 17 18 52 18 68-1 7 6 12 10 17 10s10-4 17-10c16 19 51 19 68 1 19 13 49 8 60-17 22-5 34-33 20-54 8-24-5-48-34-53-3-26-29-45-57-36-20-21-59-18-74 7Z" fill="url(#brain)" stroke="#155e47" stroke-width="9" stroke-linejoin="round"/>
+  <g fill="none" stroke="#278a60" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 96v138M175 89c-18 18-8 32 6 39 10 5 8 19-4 21-22 3-32 17-24 32M126 120c23-4 34 4 34 17M102 173c20-11 40-4 44 12 3 11-4 23-18 26M185 224c-8-19 3-30 17-33 15-3 18-18 6-26-12-9-8-22 9-27M213 94c-9 12-3 22 8 27"/>
+    <path d="M337 89c18 18 8 32-6 39-10 5-8 19 4 21 22 3 32 17 24 32M386 120c-23-4-34 4-34 17M410 173c-20-11-40-4-44 12-3 11 4 23 18 26M327 224c8-19-3-30-17-33-15-3-18-18-6-26 12-9 8-22-9-27M299 94c9 12 3 22-8 27"/>
+  </g>
+  <circle cx="161" cy="283" r="37" fill="#d9ffb3" stroke="#0e6d50" stroke-width="8"/><circle cx="351" cy="283" r="37" fill="#d9ffb3" stroke="#0e6d50" stroke-width="8"/>
+  <circle cx="163" cy="284" r="16" fill="#102d25"/><circle cx="349" cy="284" r="16" fill="#102d25"/>
+  <circle cx="168" cy="278" r="5" fill="#fff"/><circle cx="354" cy="278" r="5" fill="#fff"/>
+  <path d="M171 353c51 32 119 32 170 0" fill="none" stroke="#10583f" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="131" cy="336" r="10" fill="#9de38c" opacity=".65"/><circle cx="381" cy="336" r="10" fill="#9de38c" opacity=".65"/>
+</svg>

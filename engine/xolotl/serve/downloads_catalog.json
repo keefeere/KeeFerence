@@ -1,0 +1,2108 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "upstream": "v0.2.4.2",
+    "maya": "v1.1.27"
+  },
+  "models": [
+    {
+      "id": "inkling-2-mini",
+      "name": "Inkling 2 Mini",
+      "source": "unsloth",
+      "family": "inkling2",
+      "about": "Thinking Machines Inkling 2 Mini: 26B MoE, ~3B active, reads pictures. Choose the engine, then a quantization it reads; the download makes its model card.",
+      "repo": "unsloth/Inkling-2-Mini-GGUF",
+      "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+      "engines": [
+        {
+          "id": "maya-ik2",
+          "label": "maya-ik2 (DSpark drafter, 1 GPU)"
+        },
+        {
+          "id": "xolotl-inkling-xq",
+          "label": "Xolotl Inkling (1 GPU)"
+        },
+        {
+          "id": "inkling-llama",
+          "label": "llama.cpp (2 GPUs, layer split)"
+        }
+      ],
+      "variants": [
+        {
+          "id": "inkling-2-mini-maya-ud-q4_k_xl",
+          "engine": "maya-ik2",
+          "quant": "UD-Q4_K_XL",
+          "arch": "inkling2",
+          "verified": true,
+          "note": "The quantization maya-ik2 reads (Unsloth Old_Support layout). Measured here: 256K context with the drafter on one RTX 3090 (about 23.5 GB of VRAM).",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Old_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file",
+              "size": 17629759456,
+              "sha256": "e62d463c135ffe283df8d94b279a96ca145ac128b52ce854478613045bf4de15",
+              "as": "Inkling-2-Mini-UD-Q4_K_XL.gguf"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-BF16.gguf_file",
+            "size": 641805760,
+            "sha256": "2c165c78790e78a3f45a2d1e9e931083e52ee69d45ff2a0dc9c281fdf1a666e7",
+            "as": "mmproj-BF16.gguf"
+          },
+          "drafter": {
+            "repo": "thinkingmachines/Inkling-2-Mini",
+            "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+            "path": "mtp.safetensors",
+            "size": 635801416,
+            "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-iq1_s",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-IQ1_S",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq1_s",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "size": 7764293056,
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-iq1_s",
+          "engine": "inkling-llama",
+          "quant": "UD-IQ1_S",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq1_s",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ1_S.gguf",
+              "size": 7764293056,
+              "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-iq1_m",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-IQ1_M",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq1_m",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ1_M.gguf",
+              "size": 8024442304,
+              "sha256": "af7b45e1c0097fb2602d4c69abf72a009cad78e54201da2265853f5ef11a514a"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-iq1_m",
+          "engine": "inkling-llama",
+          "quant": "UD-IQ1_M",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq1_m",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ1_M.gguf",
+              "size": 8024442304,
+              "sha256": "af7b45e1c0097fb2602d4c69abf72a009cad78e54201da2265853f5ef11a514a"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-iq2_xxs",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-IQ2_XXS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq2_xxs",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ2_XXS.gguf",
+              "size": 8486237632,
+              "sha256": "2f953a44281cf861b19ccfdb2ce65f7648e1e92bda4af3729893604fd907c544"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-iq2_xxs",
+          "engine": "inkling-llama",
+          "quant": "UD-IQ2_XXS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq2_xxs",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ2_XXS.gguf",
+              "size": 8486237632,
+              "sha256": "2f953a44281cf861b19ccfdb2ce65f7648e1e92bda4af3729893604fd907c544"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-q2_k_xl",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-Q2_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q2_k_xl",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+              "size": 9138716608,
+              "sha256": "b42841608ea380ddde5a3f1125081357128a3c71b80d006246de4e31292fc6c1"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-q2_k_xl",
+          "engine": "inkling-llama",
+          "quant": "UD-Q2_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q2_k_xl",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+              "size": 9138716608,
+              "sha256": "b42841608ea380ddde5a3f1125081357128a3c71b80d006246de4e31292fc6c1"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-iq3_xxs",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-IQ3_XXS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq3_xxs",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ3_XXS.gguf",
+              "size": 11663310784,
+              "sha256": "fd9ccedae17c1bb89744612fbb46730b5275f2a342133d0419776bd1ae311657"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-iq3_xxs",
+          "engine": "inkling-llama",
+          "quant": "UD-IQ3_XXS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq3_xxs",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ3_XXS.gguf",
+              "size": 11663310784,
+              "sha256": "fd9ccedae17c1bb89744612fbb46730b5275f2a342133d0419776bd1ae311657"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-q3_k_xl",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-Q3_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q3_k_xl",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+              "size": 13631779296,
+              "sha256": "e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-q3_k_xl",
+          "engine": "inkling-llama",
+          "quant": "UD-Q3_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q3_k_xl",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+              "size": 13631779296,
+              "sha256": "e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-iq4_xs",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-IQ4_XS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq4_xs",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ4_XS.gguf",
+              "size": 15733756512,
+              "sha256": "374970bf6f151fc50da49419751c3e77b82e373a3b9445ded617bd386cd12163"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-iq4_xs",
+          "engine": "inkling-llama",
+          "quant": "UD-IQ4_XS",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-iq4_xs",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-IQ4_XS.gguf",
+              "size": 15733756512,
+              "sha256": "374970bf6f151fc50da49419751c3e77b82e373a3b9445ded617bd386cd12163"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-q4_k_m",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-Q4_K_M",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q4_k_m",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+              "size": 16610544608,
+              "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-q4_k_m",
+          "engine": "inkling-llama",
+          "quant": "UD-Q4_K_M",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q4_k_m",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+              "size": 16610544608,
+              "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-q4_k_xl",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-Q4_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q4_k_xl",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+              "size": 17629760736,
+              "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-q4_k_xl",
+          "engine": "inkling-llama",
+          "quant": "UD-Q4_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q4_k_xl",
+          "verified": false,
+          "note": "Not tested on llama.cpp here yet. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+              "size": 17629760736,
+              "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-xolotl-ud-q8_k_xl",
+          "engine": "xolotl-inkling-xq",
+          "quant": "UD-Q8_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q8_k_xl",
+          "verified": false,
+          "note": "Not tested on this engine yet: the Xolotl Inkling engine reads Inkling GGUFs generically. The whole model must fit in VRAM; the card starts with a context that leaves room for it.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+              "size": 22867452896,
+              "sha256": "2da51788d43a17e1f033bec420fa83ba9cb87ac1f0130dc9135a4d2ed2678b68"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        },
+        {
+          "id": "inkling-2-mini-llama-ud-q8_k_xl",
+          "engine": "inkling-llama",
+          "quant": "UD-Q8_K_XL",
+          "arch": "inkling2_loop",
+          "folder": "inkling-2-mini-ud-q8_k_xl",
+          "verified": true,
+          "note": "Measured here 23.11.2026: RTX 3090 + RTX 5070 Ti, layers split 40/60, 256K context. llama.cpp splits the layers across two NVIDIA GPUs.",
+          "files": [
+            {
+              "repo": "unsloth/Inkling-2-Mini-GGUF",
+              "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+              "path": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+              "size": 22867452896,
+              "sha256": "2da51788d43a17e1f033bec420fa83ba9cb87ac1f0130dc9135a4d2ed2678b68"
+            }
+          ],
+          "mmproj": {
+            "repo": "unsloth/Inkling-2-Mini-GGUF",
+            "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+            "path": "Old_Support/mmproj-F16.gguf_file",
+            "size": 639348160,
+            "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+            "as": "mmproj-F16.gguf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B",
+      "source": "unsloth",
+      "family": "qwen4",
+      "about": "Native two-shard MoE GGUF with embedded MTP. BasinKV enables the 1M context setting; the default is 256K.",
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "742bc191ff171a5678cc369d5d82436612426e23",
+      "engines": [{"id": "qwen4-poly", "label": "strata-poly (1 GPU)"}],
+      "variants": [
+        {
+          "id": "qwen4-35b-a3b-ud-iq4_xs",
+          "engine": "qwen4-poly",
+          "quant": "UD-IQ4_XS",
+          "arch": "qwen4exp",
+          "files": [
+            {
+              "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "as": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "size": 20516282464,
+              "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c"
+            },
+            {
+              "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+              "as": "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+              "size": 11520258240,
+              "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inkling-2-mini-xq",
+      "name": "Inkling 2 Mini XQ (Xolotl)",
+      "source": "indrasmirror",
+      "family": "inkling-xq",
+      "engine": "inkling-xq",
+      "repo": "IndrasMirror/Inkling-2-Mini-XQ-Uncensored",
+      "revision": "3af7a115d6a0a6d082cc95a8475930bfe2e3f55b",
+      "files": [
+        {
+          "path": "Inkling-2-Mini-XQ-Uncensored.gguf",
+          "size": 13934408416,
+          "sha256": "78b24ec6e8cf658a5ca3eb8805465fe7e18059bba1aea1ded2b00252d669a54f"
+        }
+      ],
+      "exact_files": true,
+      "mmproj": {
+        "repo": "IndrasMirror/Inkling-2-Mini-XQ-Uncensored",
+        "revision": "3af7a115d6a0a6d082cc95a8475930bfe2e3f55b",
+        "path": "mmproj-Inkling-2-Mini-XQ-Uncensored-F16.gguf",
+        "size": 639348512,
+        "sha256": "13d35746643982d977c5ffdb593e987768dd355b8b5531c3103d51f3f0b21df7"
+      },
+      "group": "inkling2"
+    },
+    {
+      "id": "deepseek-v4.1-flash-maya-s",
+      "name": "DeepSeek-V4.1-Flash-1017 Maya-S",
+      "source": "maya",
+      "family": "deepseek",
+      "engine": "deepseek",
+      "about": "experts IQ2_XXS / IQ3_XXS, the first and last four layers IQ2_S / IQ3_S, dense weights Q8_0, the Engram tables Q6_K",
+      "repo": "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
+      "revision": "c273fcbdda76a1db074c2f414cb70edbfca2f2ef",
+      "files": [
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00001-of-00006.gguf",
+          "size": 47887697312,
+          "sha256": "1f3437f57042e69f94c141ffbcba0d5610dab63feb07244fb468be4940d6763f"
+        },
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00002-of-00006.gguf",
+          "size": 47669578400,
+          "sha256": "66501fee8702ffd54e6f065323ab54bb3150d20b10b01922c589e7462c7b5ba6"
+        },
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00003-of-00006.gguf",
+          "size": 47103347360,
+          "sha256": "3195b23f33337c46a07c48583946d99147c3635412bc4adc6acdc4cf42bf30ad"
+        },
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00004-of-00006.gguf",
+          "size": 35532532032,
+          "sha256": "d60dba35fac9601cd5c6026439dd980c457a5bb1c009192ea539b220108ea0db"
+        },
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00005-of-00006.gguf",
+          "size": 80641295472,
+          "sha256": "c98d46f96a25d17c4c54da5a60782c130255c364a22e621ea28d5c98a692ceb2"
+        },
+        {
+          "path": "Maya-S/DeepSeek-V4.1-Flash-1017-Maya-S-IQ2_XXS-00006-of-00006.gguf",
+          "size": 80643503412,
+          "sha256": "98d65ef4f36e0b193935d44c3586241ca09b1b47e90f118e85332cfdb5860263"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-maya-xs",
+      "name": "DeepSeek-V4.1-Flash-1017 Maya-XS",
+      "source": "maya",
+      "family": "deepseek",
+      "engine": "deepseek",
+      "about": "every routed expert IQ1_S (error-feedback rounding, calibrated layer by layer on the quantized model itself), dense weights Q8_0, the Engram tables Q6_K; with its own 2-bit DSpark drafter",
+      "repo": "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
+      "revision": "c273fcbdda76a1db074c2f414cb70edbfca2f2ef",
+      "files": [
+        {
+          "path": "Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00001-of-00005.gguf",
+          "size": 47781530400,
+          "sha256": "a0cb7966afd68bc35c46f78018d1fa1d2e4bcbe3c3baf39f60cd1733ed9ad7e5"
+        },
+        {
+          "path": "Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00002-of-00005.gguf",
+          "size": 47775748128,
+          "sha256": "ba5afb43adfc667436ebcfbd82d25411fa2843ee7e1d877290611cd60f93cca1"
+        },
+        {
+          "path": "Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00003-of-00005.gguf",
+          "size": 19784230848,
+          "sha256": "1482443bb4957c8d2f005ded365445f98558ff05c50674f9ee9a96ddabc122a4"
+        },
+        {
+          "path": "Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00004-of-00005.gguf",
+          "size": 80641295472,
+          "sha256": "0d93315942c523d82f6dbc0a6e0e1751548e309f3963f96b82f92e8f9bc52e36"
+        },
+        {
+          "path": "Maya-XS/DeepSeek-V4.1-Flash-1017-Maya-XS-IQ1_S-00005-of-00005.gguf",
+          "size": 80643503412,
+          "sha256": "39bbc8cde8b17604fed9a7ba7fc6bc9c5e72e34733657943ac049b4b9ca2d340"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-ud-q4_k_xl",
+      "name": "DeepSeek-V4.1-Flash-1017 UD-Q4_K_XL",
+      "source": "maya",
+      "family": "deepseek",
+      "engine": "deepseek",
+      "about": "DeepSeek-V4.1-Flash-1017 as unsloth's GGUFs for maya-ds4 (maya.py's DeepSeek setup, tools/ds4/pack_gguf.py): dense weights BF16 (UD-Q8_K_XL) or Q8_0 (UD-Q4_K_XL), routed experts MXFP4, the Engram tables MXFP8 - every file pinned to a revision, with its size and sha256. Neither has the DSpark drafter or the vision tower (\"drafter\" and \"vision\" below: from DeepSeek's own checkpoint).",
+      "repo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "revision": "c991b28e7c109eed10a55075ddb46f830b5b3059",
+      "files": [
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00001-of-00009.gguf",
+          "size": 5780589,
+          "sha256": "cc15d470afcb030558bbc4d8e2ccd840182e2e95de1a95198138efe63a5fd99f"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00002-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "17df217d8fc26a39f21ea40805dc6ab788c7ce8623a59a95c431051df7eafc94"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00003-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "0c8065f620a049cb437024c54ff12c314c94603a1cc683f5191be4689d6d6d3b"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00004-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "3bd8b2ebf8f51d8708a73ae0895f8d4acc7e4c983ba4e89d038492b203cc89ac"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00005-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "929054a6bbf3701765779b58c37988b6c6284a3b8413901858b59c0e95f37cc3"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00006-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "49d3de04bd6a09de786c9ef7db900eae02ee9fd391573f91a923013d7d5b24d3"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00007-of-00009.gguf",
+          "size": 48129640000,
+          "sha256": "f18feae5878dd680f1ea87ecd1d84f4fb098480298b25a3162dcbdab8dc2ca5b"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00008-of-00009.gguf",
+          "size": 202758032592,
+          "sha256": "12df293355efbd104b088a77e13ee22410fb1ec3f7ab3863947f09896e64bec7"
+        },
+        {
+          "path": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00009-of-00009.gguf",
+          "size": 9165923392,
+          "sha256": "c21ad6105a780bc2f44eb7dd41f9b1a1efb4e8ec87618f60b733bc2652bd2ffe"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "deepseek-v4.1-flash-ud-q8_k_xl",
+      "name": "DeepSeek-V4.1-Flash-1017 UD-Q8_K_XL",
+      "source": "maya",
+      "family": "deepseek",
+      "engine": "deepseek",
+      "about": "DeepSeek-V4.1-Flash-1017 as unsloth's GGUFs for maya-ds4 (maya.py's DeepSeek setup, tools/ds4/pack_gguf.py): dense weights BF16 (UD-Q8_K_XL) or Q8_0 (UD-Q4_K_XL), routed experts MXFP4, the Engram tables MXFP8 - every file pinned to a revision, with its size and sha256. Neither has the DSpark drafter or the vision tower (\"drafter\" and \"vision\" below: from DeepSeek's own checkpoint).",
+      "repo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "revision": "c991b28e7c109eed10a55075ddb46f830b5b3059",
+      "files": [
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00001-of-00009.gguf",
+          "size": 5780589,
+          "sha256": "cc15d470afcb030558bbc4d8e2ccd840182e2e95de1a95198138efe63a5fd99f"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00002-of-00009.gguf",
+          "size": 50536121984,
+          "sha256": "9cb2047676bd20e448be2377b480080c97fb38fae117f4846e07de2c65bb8522"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00003-of-00009.gguf",
+          "size": 50536121984,
+          "sha256": "17d398dd327e7ff1991b382677814db75d970b074661757564b6f2ac3d0c8d95"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00004-of-00009.gguf",
+          "size": 50536122016,
+          "sha256": "7ea8da1143b9a6bf1424a361eb1b0d6f66c7ce79eac9711162f212cc4f39c319"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00005-of-00009.gguf",
+          "size": 50536122016,
+          "sha256": "1952da19a841176b46f9681c99ea57c674f8a8861e16d76fb35cec4befe039b2"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00006-of-00009.gguf",
+          "size": 50536122016,
+          "sha256": "d6711781d8effab79b410af9c40920bffcc0c28976e509bc1227ff0c6669c33a"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00007-of-00009.gguf",
+          "size": 36097230048,
+          "sha256": "2ebc8d198d03a14865e8a85df637285ceb5dd79b1ffc78424bd3c3e06df57823"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00008-of-00009.gguf",
+          "size": 202758032592,
+          "sha256": "12df293355efbd104b088a77e13ee22410fb1ec3f7ab3863947f09896e64bec7"
+        },
+        {
+          "path": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00009-of-00009.gguf",
+          "size": 16835109952,
+          "sha256": "df33722d1dcf5ffe0347ed8406f7acb3b18061f4ded2c13c2b0a184b8d41c9ea"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "flint-q8_0",
+      "name": "flint Q8_0",
+      "source": "m-strata",
+      "family": "flint",
+      "engine": "flint",
+      "about": "RecursiveSI's Flint Preview as unsloth's 8-bit Q8_0 GGUF, one file, run by our flint engine; its card is made from the GGUF once it is verified. Licence: apache-2.0 (its model card).",
+      "repo": "unsloth/flint-GGUF",
+      "revision": "20468edfc38ab43d6914cc88b08cbecb05d0fc62",
+      "files": [
+        {
+          "path": "flint-Q8_0.gguf",
+          "size": 42301076928,
+          "sha256": "5df42b56859c7b5142228005d7d63c327ec9e34c99c72548016d805309a0d284"
+        }
+      ],
+      "prepare": "none",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "gemma-4-26b-a4b-it-q8_0",
+      "name": "Gemma 4 26B-A4B Q8_0",
+      "source": "m-strata",
+      "family": "gemma4",
+      "engine": "gemma4",
+      "about": "Google's Gemma 4 26B-A4B instruct as unsloth's 8-bit Q8_0 GGUF with its MTP draft file (always fetched with it), run by our Gemma 4 engine; its card is made from the GGUF and drafts with the MTP file while its MTP option is on. Licence: apache-2.0 (its model card).",
+      "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+      "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+      "files": [
+        {
+          "path": "gemma-4-26B-A4B-it-Q8_0.gguf",
+          "size": 26859861728,
+          "sha256": "5f7cbd0f4564e84342fc34321a09acb54b1a3da9215124e5bf444baa6dda152c"
+        }
+      ],
+      "prepare": "none",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": {
+        "path": "MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
+        "size": 461766816,
+        "sha256": "6326fb9f5e487aa8dcdd313a091e3c67724cb2a666ec3b7d2895b5b26d93ed1b",
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "revision": "c099eb48e663fd284577b04978a94ffccb261841"
+      },
+      "draft_layer": null
+    },
+    {
+      "id": "glm-5.3-flash-maya-l",
+      "name": "GLM-5.3-Flash Maya-L",
+      "source": "maya",
+      "family": "glm53",
+      "engine": "glm53",
+      "about": "Maya-L, Project Maya's largest quant: error-feedback-rounded IQ3_S gate/up experts, IQ4_XS down projections (Q5_K in the most sensitive layers), Q6_K attention, the MTP draft block, made from Z.ai's FP8 release",
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "main",
+      "files": [
+        {
+          "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
+          "size": null,
+          "sha256": "c41aeaf3a3e0022150b7c355e7f4df6c92ba68c4794e3e827e02e56b54886b9e"
+        },
+        {
+          "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00002-of-00004.gguf",
+          "size": null,
+          "sha256": "351d59366afb7be7dfc3fb7af91281f7ccf00760b17dc45f82090325a7b34f64"
+        },
+        {
+          "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00003-of-00004.gguf",
+          "size": null,
+          "sha256": "3685962fdfeaf130b74f98d3ce703ee33d818aa9991725932cb305b7c48db8af"
+        },
+        {
+          "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00004-of-00004.gguf",
+          "size": null,
+          "sha256": "1af62cd72de6460c85369d988abbb790d6ec3a97507df51faf9bf32aa2b600d0"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+        "size": null,
+        "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+        "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+        "revision": "main"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "glm-5.3-flash-maya-m",
+      "name": "GLM-5.3-Flash Maya-M",
+      "source": "maya",
+      "family": "glm53",
+      "engine": "glm53",
+      "about": "Maya-M, Project Maya's larger quant: error-feedback-rounded IQ2_S gate/up experts, IQ3_XXS down projections (IQ3_S in the most sensitive layers), Q6_K attention, the MTP draft block, made from Z.ai's FP8 release",
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "main",
+      "files": [
+        {
+          "path": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+          "size": null,
+          "sha256": "3f740d1b1022b4a0ddad50cd861bb071dd415bde94afa1292d0476641186c638"
+        },
+        {
+          "path": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00002-of-00003.gguf",
+          "size": null,
+          "sha256": "285951d2afa0cd98285b03d0dc4aa68d83daf1a6f4a2594fe40b0cdd27ade485"
+        },
+        {
+          "path": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00003-of-00003.gguf",
+          "size": null,
+          "sha256": "ebf1ce713f71207747e10eeebed87597969d8b5e1d9dd817420d2c2f7ca51e0e"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+        "size": null,
+        "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+        "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+        "revision": "main"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "glm-5.3-flash-maya-m-derisked",
+      "name": "GLM-5.3-Flash Maya-M-Derisked",
+      "source": "maya",
+      "family": "glm53",
+      "engine": "glm53",
+      "about": "Maya-M-Derisked, Maya-M with a directional weight edit by Blackfrost_AI that reduces blanket refusals: the same IQ2_S quant, files and size, some of its weights changed (experimental)",
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-GGUF",
+      "revision": "main",
+      "files": [
+        {
+          "path": "GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00001-of-00003.gguf",
+          "size": null,
+          "sha256": "da6a9755946f85a68aed34e80e86a7cf942f4ca637e605be81481979c871591e"
+        },
+        {
+          "path": "GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00002-of-00003.gguf",
+          "size": null,
+          "sha256": "afc0705798bb293495168889a63186193fcd84e271aea3cde53c4814e9c96449"
+        },
+        {
+          "path": "GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-00003-of-00003.gguf",
+          "size": null,
+          "sha256": "e397c79669b84e8f54b7c946def0ea94f59771eecd7575766a3f70abfdd12157"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+        "size": null,
+        "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+        "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+        "revision": "main"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "glm-5.3-flash-maya-s-v2-iq2_xxs",
+      "name": "GLM-5.3-Flash Maya-S-v2-IQ2_XXS",
+      "source": "maya",
+      "family": "glm53",
+      "engine": "glm53",
+      "about": "Maya-S, Project Maya's compact quant: error-feedback-rounded IQ2_XXS gate/up experts, IQ2_S/IQ3_XXS down projections, Q6_K attention, the MTP draft block, made from Z.ai's FP8 release",
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "main",
+      "files": [
+        {
+          "path": "Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00001-of-00003.gguf",
+          "size": null,
+          "sha256": "e56ef50efd71d81ddf6249e08bd2ef5af96ed348c2b7a004491d46168d0ecaa7"
+        },
+        {
+          "path": "Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00002-of-00003.gguf",
+          "size": null,
+          "sha256": "2d65d88a69f8dc124c8d24bd33b33161ddab218918b4253ad4f500aeede84df5"
+        },
+        {
+          "path": "Maya-S-v2-IQ2_XXS/GLM-5.3-Flash-Maya-S-v2-IQ2_XXS-00003-of-00003.gguf",
+          "size": null,
+          "sha256": "a6a981c4fee7a53d78bdbd97d8f465d48ddf439cf938ff90617f395e0351b5a6"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+        "size": null,
+        "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+        "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+        "revision": "main"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "glm-5.3-flash-maya-s24",
+      "name": "GLM-5.3-Flash Maya-S24",
+      "source": "maya",
+      "family": "glm53",
+      "engine": "glm53",
+      "about": "Maya-S24, Maya-S with Q4_K attention and shared experts: about 1.5 GB less that stays on the GPU, so 24 GB cards hold more experts (decode about 14% faster there, 11% on 32 GB), close to Maya-S in quality",
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "main",
+      "files": [
+        {
+          "path": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
+          "size": null,
+          "sha256": "8ebd5c74bcf65ece2a8699b7b6fd2b8d177f350ed252cee252fdd99b86a0138c"
+        },
+        {
+          "path": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00002-of-00003.gguf",
+          "size": null,
+          "sha256": "4bd445da3a0128a9c5b32228c924e0a622aa4a132c7a8dc9a2c207a4beea8e34"
+        },
+        {
+          "path": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00003-of-00003.gguf",
+          "size": null,
+          "sha256": "a6fd4e88007ac49b431c7d02be34e43ab7a09224d53a0c52782327613cb41917"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+        "size": null,
+        "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+        "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+        "revision": "main"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "minimax-m3.1-flash-maya-s",
+      "name": "MiniMax-M3.1-Flash Maya-S",
+      "source": "maya",
+      "family": "minimax",
+      "engine": "minimax",
+      "about": "routed experts IQ2_XXS, the most sensitive IQ2_XS / IQ2_S / IQ3_XXS (~2.1 bits); attention and indexers Q8_0, the rest Q6_K",
+      "repo": "peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF",
+      "revision": "4b40cc791e2cdf59c63822efcf097f59e46ed59b",
+      "files": [
+        {
+          "path": "Maya-S/MiniMax-M3.1-Flash-Maya-S-IQ2_XXS-00001-of-00003.gguf",
+          "size": 47321778560,
+          "sha256": "bce9fee035af23dfeaebfb47beb7985d5888e594274e35585c4fb00109573be4"
+        },
+        {
+          "path": "Maya-S/MiniMax-M3.1-Flash-Maya-S-IQ2_XXS-00002-of-00003.gguf",
+          "size": 47413729344,
+          "sha256": "bec5a2f99c7932515537c740ccd745cf33b32f3a7580bc64ce3f1eab99b33827"
+        },
+        {
+          "path": "Maya-S/MiniMax-M3.1-Flash-Maya-S-IQ2_XXS-00003-of-00003.gguf",
+          "size": 27714297280,
+          "sha256": "6629e9152fcb3ec3a99b68438994679abbe36b4509e602c32cf74ef5923c8544"
+        },
+        {
+          "path": "Maya-S/MiniMax-M3.1-Flash-Maya-S-maya-indexers.gguf",
+          "size": 12538080,
+          "sha256": "7282c4a836fd436b213249c493182bf17d027a0e28fe43617c22fd6ee0dd6b86"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "minimax-m3.1-flash-maya-xs",
+      "name": "MiniMax-M3.1-Flash Maya-XS",
+      "source": "maya",
+      "family": "minimax",
+      "engine": "minimax",
+      "about": "routed experts IQ1_S, the most sensitive IQ2_XXS (~1.6 bits); attention Q5_K / Q6_K, indexers Q8_0, the rest Q5_K, embedding Q4_K, head Q6_K",
+      "repo": "peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF",
+      "revision": "4b40cc791e2cdf59c63822efcf097f59e46ed59b",
+      "files": [
+        {
+          "path": "Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
+          "size": 47846435136,
+          "sha256": "a7ce35ed3a9059ea4d53e817e55d5a9516e31c82fb01e291b56e34be56c33e3c"
+        },
+        {
+          "path": "Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00002-of-00002.gguf",
+          "size": 45138103520,
+          "sha256": "62a7e1db00496c87a93fc75f12748251ebeb300fd90b0534a576dfa4c3daf213"
+        },
+        {
+          "path": "Maya-XS/MiniMax-M3.1-Flash-Maya-XS-maya-indexers.gguf",
+          "size": 12538080,
+          "sha256": "b68c04c2970707a1cb4c43d32efb85bbb006df7688ef98417f027593610d3a18"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "qwen3.6-35b-a3b-q8_0",
+      "name": "Qwen3.6-35B-A3B Q8_0",
+      "source": "strata",
+      "family": "qwen36",
+      "engine": "qwen",
+      "about": "8-bit, the closest to the full model",
+      "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+      "files": [
+        {
+          "path": "Qwen3.6-35B-A3B-Q8_0.gguf",
+          "size": 37801097504,
+          "sha256": "c1283d8b80c3e38b2735ddbc9766d3b3126f44d6c484be419d4e101d09a76131"
+        }
+      ],
+      "prepare": "none",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "mmproj-F16.gguf",
+        "size": 899283584,
+        "sha256": "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
+        "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+        "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "qwen3.6-35b-a3b-ud-q4_k_xl",
+      "name": "Qwen3.6-35B-A3B UD-Q4_K_XL",
+      "source": "strata",
+      "family": "qwen36",
+      "engine": "qwen",
+      "about": "4-bit (Unsloth Dynamic), the smallest",
+      "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+      "files": [
+        {
+          "path": "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+          "size": 22853663008,
+          "sha256": "55983c5a75a1ab969824077b3bb3de4146e82a9234072b48ad4e8f92ad3fe9f1"
+        }
+      ],
+      "prepare": "none",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "mmproj-F16.gguf",
+        "size": 899283584,
+        "sha256": "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
+        "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+        "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "qwen3.6-35b-a3b-ud-q6_k_xl",
+      "name": "Qwen3.6-35B-A3B UD-Q6_K_XL",
+      "source": "strata",
+      "family": "qwen36",
+      "engine": "qwen",
+      "about": "6-bit (Unsloth Dynamic), closer to the full model",
+      "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+      "files": [
+        {
+          "path": "Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf",
+          "size": 32611711264,
+          "sha256": "35fce994cd36104a7dc1bd8a4bdf13778145664c00fdef6773aebc9246e5019c"
+        }
+      ],
+      "prepare": "none",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": {
+        "path": "mmproj-F16.gguf",
+        "size": 899283584,
+        "sha256": "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
+        "repo": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+        "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d"
+      },
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "qwen3.8-flash-next-coder-iq1_m",
+      "name": "Qwen3.8-Flash-Next Coder IQ1_M",
+      "source": "strata",
+      "family": "coder",
+      "engine": "qwen",
+      "about": "the Coder's only size: half the experts, stored like IQ3_S (3.5 bits)",
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+      "revision": "5348543e0147355ac9cbcb031184a3546350988e",
+      "files": [
+        {
+          "path": "IQ1_M/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
+          "size": 29608446496,
+          "sha256": "e11083ba855e7666b48ea3f2db6a9c3a20c18751a012cc24f948de91b7087fad"
+        },
+        {
+          "path": "IQ1_M/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00002-of-00002.gguf",
+          "size": 28800138432,
+          "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile-coder.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+        "revision": "5348543e0147355ac9cbcb031184a3546350988e"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-gyro-gyro-m",
+      "name": "Qwen3.8-Flash-Next (Gyro) Gyro-M",
+      "source": "strata",
+      "family": "gyro",
+      "engine": "qwen",
+      "about": "about IQ3_XXS quality with about 20% less GPU memory (35 GB of VRAM + RAM together); decodes about 16-21% slower than Q2_0 on 12 GB cards",
+      "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "revision": "1ada08422e404aca51ab9df665f089f34c419c6b",
+      "files": [
+        {
+          "path": "Qwen3.8-Flash-Next-Gyro-M-TQ2_0.gguf",
+          "size": 91965774272,
+          "sha256": "7aa36d15131d255179ab6c87fa9c9f81a0b541fc9e81e959d4c3e29eb20feb5f"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-gyro-gyro-s",
+      "name": "Qwen3.8-Flash-Next (Gyro) Gyro-S",
+      "source": "strata",
+      "family": "gyro",
+      "engine": "qwen",
+      "about": "the smallest option, for PCs with little memory (27.6 GB of VRAM + RAM together); lower quality than the 2-3-bit sizes, and the 2-bit Q2_0 decodes faster",
+      "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "revision": "1ada08422e404aca51ab9df665f089f34c419c6b",
+      "files": [
+        {
+          "path": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+          "size": 58487015808,
+          "sha256": "c6ea1b08ca312f99095b27588ba35976b53f948268e7f91e7761926aa01d9c87"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-iq2_xs",
+      "name": "Qwen3.8-Flash-Next IQ2_XS",
+      "source": "strata",
+      "family": "qwen",
+      "engine": "qwen",
+      "about": "2-bit i-quant, a little better quality, close in speed",
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "files": [
+        {
+          "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+          "size": 39225954592,
+          "sha256": "92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7"
+        },
+        {
+          "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf",
+          "size": 28800138432,
+          "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-iq3_s",
+      "name": "Qwen3.8-Flash-Next IQ3_S",
+      "source": "strata",
+      "family": "qwen",
+      "engine": "qwen",
+      "about": "3.5-bit i-quant, the best quality (matches the full model), the slowest; needs a 64 GB PC with little else running",
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "files": [
+        {
+          "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+          "size": 54817524224,
+          "sha256": "4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3"
+        },
+        {
+          "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+          "size": 28800138432,
+          "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-iq3_xxs",
+      "name": "Qwen3.8-Flash-Next IQ3_XXS",
+      "source": "strata",
+      "family": "qwen",
+      "engine": "qwen",
+      "about": "3-bit i-quant, better quality, slower (more CPU work per token)",
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "files": [
+        {
+          "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "size": 47039860096,
+          "sha256": "219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15"
+        },
+        {
+          "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+          "size": 28800138432,
+          "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-q2_0",
+      "name": "Qwen3.8-Flash-Next Q2_0",
+      "source": "strata",
+      "family": "qwen",
+      "engine": "qwen",
+      "about": "2-bit, the fastest",
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "files": [
+        {
+          "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00001-of-00002.gguf",
+          "size": 37623740192,
+          "sha256": "69820c02ec7d0b45ef2ebb19d6620299db749fe2aded7f39f93c6b88b199b720"
+        },
+        {
+          "path": "Q2_0/Qwen3.8-Flash-Next-GSQ-RCO-Q2_0-00002-of-00002.gguf",
+          "size": 28800138432,
+          "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-unsloth-q8_0",
+      "name": "Qwen3.8-Flash-Next (Unsloth) Q8_0",
+      "source": "strata",
+      "family": "unsloth",
+      "engine": "qwen",
+      "about": "8-bit, the reference quality (every expert Q8_0); for a 192 GB PC",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+      "files": [
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf",
+          "size": 10946624,
+          "sha256": "2dabcbb53ca537a7947bc7d20414fd464eeaf4d66d43021b5b2556cc87544ad2"
+        },
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+          "size": 682434912,
+          "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+        },
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00003-of-00006.gguf",
+          "size": 54400261312,
+          "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+        },
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00004-of-00006.gguf",
+          "size": 49446841216,
+          "sha256": "bfa634025fabbd2658bf7694bc80b90e571699c768723f844c934c7ef06c691a"
+        },
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00005-of-00006.gguf",
+          "size": 49668930400,
+          "sha256": "232a8f14cc0fa4262e7efe8593774b136fe40909e39c7a020342ddaa27259a97"
+        },
+        {
+          "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00006-of-00006.gguf",
+          "size": 34015618784,
+          "sha256": "538a93bca918064983409a41187ad4c68640f9aced6f29564da8f551bf86d7a5"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-unsloth-ud-iq4_xs",
+      "name": "Qwen3.8-Flash-Next (Unsloth) UD-IQ4_XS",
+      "source": "strata",
+      "family": "unsloth",
+      "engine": "qwen",
+      "about": "~4-bit i-quant (Unsloth Dynamic), between IQ3_S and UD-Q4_K_XL in quality; on a PC with less than ~80 GB of RAM part of its experts are read from the SSD",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+      "files": [
+        {
+          "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+          "size": 10946624,
+          "sha256": "5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4"
+        },
+        {
+          "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf",
+          "size": 49835229856,
+          "sha256": "577a38a2392b40ca2193cea502e1d92f60b8cd370675d308e0ec21885d9daaa7"
+        },
+        {
+          "path": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf",
+          "size": 43836407744,
+          "sha256": "d4634e6d84f0ebb0940be15c90d3790bf6464e3dea3a1cddc567dc0e83ad8833"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-unsloth-ud-q4_k_xl",
+      "name": "Qwen3.8-Flash-Next (Unsloth) UD-Q4_K_XL",
+      "source": "strata",
+      "family": "unsloth",
+      "engine": "qwen",
+      "about": "4-bit (Unsloth Dynamic): K-quant experts, between UD-IQ4_XS and UD-Q5_K_XL in quality",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+      "files": [
+        {
+          "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+          "size": 10946624,
+          "sha256": "4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082"
+        },
+        {
+          "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+          "size": 49859583136,
+          "sha256": "3f342f1c1580473f1ee94ddd5b28206e8c07a70fa1a366f59d1d6c922919a6c9"
+        },
+        {
+          "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+          "size": 49376141504,
+          "sha256": "56758f40269cad5cd9b0d3d6fbae0f40f6d5be6de49e4ab392dbe83157d9cbd3"
+        },
+        {
+          "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+          "size": 12087983520,
+          "sha256": "753bda48b98ba4f1636134a90a967de1b2d3908a236c026e464777342e53510a"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-unsloth-ud-q5_k_xl",
+      "name": "Qwen3.8-Flash-Next (Unsloth) UD-Q5_K_XL",
+      "source": "strata",
+      "family": "unsloth",
+      "engine": "qwen",
+      "about": "5-bit (Unsloth Dynamic): Q5_K experts with Q8_0 downs, close to Q8_0 in quality",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+      "files": [
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf",
+          "size": 10946618,
+          "sha256": "610922cdb1afe1094e95d7a3e86b12ee33317ebbf7320ac9344e21b6ae4bb69f"
+        },
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00002-of-00006.gguf",
+          "size": 682434912,
+          "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+        },
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00003-of-00006.gguf",
+          "size": 54400261312,
+          "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+        },
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00004-of-00006.gguf",
+          "size": 49990245824,
+          "sha256": "9ee6bbe462e6830864382d629101490625b1c95afa15492b7ad550c7bed2dd13"
+        },
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00005-of-00006.gguf",
+          "size": 49882416192,
+          "sha256": "0b2437f661f584030cb5aeb8fb1bb70f6422518a6746bfcc0304167c7b6b8beb"
+        },
+        {
+          "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00006-of-00006.gguf",
+          "size": 3320101792,
+          "sha256": "55dd96c5ad0863b06b6393151b9ad0ac727b8d58a62e02a296ca5d5ddbfee4a3"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "qwen3.8-flash-next-unsloth-ud-q6_k_xl",
+      "name": "Qwen3.8-Flash-Next (Unsloth) UD-Q6_K_XL",
+      "source": "strata",
+      "family": "unsloth",
+      "engine": "qwen",
+      "about": "6-bit (Unsloth Dynamic): Q6_K experts with Q8_0 downs",
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "revision": "38bb39ee97821de2c9009abb7e93950eec396e66",
+      "files": [
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+          "size": 10946624,
+          "sha256": "8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7"
+        },
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf",
+          "size": 682434912,
+          "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+        },
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00003-of-00006.gguf",
+          "size": 54400261312,
+          "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+        },
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00004-of-00006.gguf",
+          "size": 49814108512,
+          "sha256": "0ea4b599880a5a52fcd9c188ba1443f646c69c96571904ddbd6a79246a01a997"
+        },
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00005-of-00006.gguf",
+          "size": 49419317344,
+          "sha256": "9948e81ae8368144b135a7403d8c0f2cf9a6c2f9f692313865855b2832e696c9"
+        },
+        {
+          "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00006-of-00006.gguf",
+          "size": 14838313984,
+          "sha256": "e4ae255234f42b18012f6d6eec5bf615b57479b7e0a0233c47436a321ffeec3f"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [
+        "--compat-bf16"
+      ],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543008,
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "raon-1-mini-preview-q8_0",
+      "name": "raon-1-mini Q8_0",
+      "source": "m-strata",
+      "family": "raon1",
+      "engine": "raon1",
+      "about": "KRAFTON's Raon-1-mini preview as its own 8-bit Q8_0 GGUF, one file, run by our raon1 engine; strata-prepare packs it first (Maya's step with our raon1 port), then its card appears. Licence: apache-2.0 (its model card).",
+      "repo": "KRAFTON/Raon-1-mini-preview-gguf",
+      "revision": "cd61e81afcdfdf4b13cb345b3587c0ba4b918d00",
+      "files": [
+        {
+          "path": "raon-1-mini-preview-Q8_0.gguf",
+          "size": 30693555936,
+          "sha256": "15582e05c3dc028b16d14ddf1a692a1602884b9ec48055fade2078369f99f6fc"
+        }
+      ],
+      "prepare": "maya_pack",
+      "pack_args": [],
+      "expert_profile": null,
+      "mmproj": null,
+      "mtp": null,
+      "draft_layer": null
+    },
+    {
+      "id": "swift-1.5-iq2_xs",
+      "name": "Swift 1.5 IQ2_XS",
+      "source": "strata",
+      "family": "swift",
+      "engine": "qwen",
+      "about": "2-bit i-quant, a little better quality, close in speed",
+      "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+      "files": [
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+          "size": 39788473344,
+          "sha256": "ca3b302d3d1eb6eddce3ea4acc79854e6cc5fdc0583e374a6a8b6bb67327743b"
+        },
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf",
+          "size": 28363693824,
+          "sha256": "e4996a6de18fd49c58d9a0040fcfd73787db6407c51973f29884bee7b14c9dbb"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543520,
+        "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60",
+        "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "swift-1.5-iq3_s",
+      "name": "Swift 1.5 IQ3_S",
+      "source": "strata",
+      "family": "swift",
+      "engine": "qwen",
+      "about": "3.5-bit i-quant, the best quality (matches the full model), the slowest; needs a 64 GB PC with little else running",
+      "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+      "files": [
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+          "size": 44900816736,
+          "sha256": "46cb3996cd1a17fe8bc5ae1f9bb16869480de5a03f17f868d6047a20a46edd3b"
+        },
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+          "size": 38842920384,
+          "sha256": "70ce6fb48a94fe34bd7e9a53a526be68066c64b5a5077cdc82fb31350b66b608"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543520,
+        "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60",
+        "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    },
+    {
+      "id": "swift-1.5-iq3_xxs",
+      "name": "Swift 1.5 IQ3_XXS",
+      "source": "strata",
+      "family": "swift",
+      "engine": "qwen",
+      "about": "3-bit i-quant, better quality, slower (more CPU work per token)",
+      "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d",
+      "files": [
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+          "size": 39785790560,
+          "sha256": "3bddaa667c750f63baca766df9433e1afd35a139f401c5ca5e7ff560ceff3d23"
+        },
+        {
+          "path": "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+          "size": 36180282560,
+          "sha256": "b0b15f782af71eb471909d2f3313b2927c324962f86c084325c247cd411a0160"
+        }
+      ],
+      "prepare": "iq_pack",
+      "pack_args": [],
+      "expert_profile": "expert-profile.bin",
+      "mmproj": {
+        "path": "mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf",
+        "size": 907543520,
+        "sha256": "cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60",
+        "repo": "ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+        "revision": "99bb8f7f95c7aa7b24a36a7786a4f657b30f5d3d"
+      },
+      "mtp": null,
+      "draft_layer": "qwen3.8-flash-next-mtp"
+    }
+  ],
+  "draft_layers": {
+    "qwen3.8-flash-next-mtp": {
+      "repo": "Qwen/Qwen3.8-Flash-Next",
+      "revision": "de4b8e4d43b917e7706784d8bb445c9af86a3540",
+      "tensors": [
+        {
+          "name": "mtp.fc_embedding.weight",
+          "shard": "model-00120-of-00131.safetensors",
+          "offset": 1935412640,
+          "size": 13107200,
+          "sha256": "241d6e87ded317a61b1aeb3ca4e28c53f1caba09ad5be66092e91fe5e3e14751"
+        },
+        {
+          "name": "mtp.fc_hidden.weight",
+          "shard": "model-00124-of-00131.safetensors",
+          "offset": 1716599928,
+          "size": 13107200,
+          "sha256": "97c8e427ad0177e2c713ed24a397d815b523eda15ef453f1ae6463f6c70a8f96"
+        },
+        {
+          "name": "mtp.hyper_connection_mixer.hc_norm.weight",
+          "shard": "model-00037-of-00131.safetensors",
+          "offset": 1742326680,
+          "size": 20480,
+          "sha256": "ce948a398e15aeaa403c424cda34e6eed296ab2570d591bb5ff3da642b255d64"
+        },
+        {
+          "name": "mtp.hyper_connection_mixer.input_mix_weight_down.weight",
+          "shard": "model-00041-of-00131.safetensors",
+          "offset": 1935412688,
+          "size": 6553600,
+          "sha256": "c633d2841fda463e82045e0b93fb8cb8d511ec0c9eda616020f01aca18d71947"
+        },
+        {
+          "name": "mtp.hyper_connection_mixer.input_mix_weight_up.weight",
+          "shard": "model-00043-of-00131.safetensors",
+          "offset": 1832518416,
+          "size": 6553600,
+          "sha256": "6565285f0ba2923703252763cfc11d8a9bda40ab42e7548e12464b04dbdbec13"
+        },
+        {
+          "name": "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight",
+          "shard": "model-00047-of-00131.safetensors",
+          "offset": 1716599984,
+          "size": 81920,
+          "sha256": "c8afff64e7f54412d02120097c4255033c55245e1c1eed84cc630d428ccb864c"
+        },
+        {
+          "name": "mtp.layers.0.attn_hyper_connection.hc_norm.weight",
+          "shard": "model-00049-of-00131.safetensors",
+          "offset": 1935412672,
+          "size": 20480,
+          "sha256": "1fb619aeaaf637ccd70f46f1f8f8116e6a46448cb43026b246de8ee8286ed809"
+        },
+        {
+          "name": "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight",
+          "shard": "model-00053-of-00131.safetensors",
+          "offset": 1832518424,
+          "size": 6553600,
+          "sha256": "e80ac8bf3e270e9d5a949ec7c913329dc8de017d69851334820fae7b8c86a7f5"
+        },
+        {
+          "name": "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight",
+          "shard": "model-00057-of-00131.safetensors",
+          "offset": 1935412680,
+          "size": 6553600,
+          "sha256": "f80f1fd44e1183e7764ea496b11ff89ead9dd758f861d4e79a770bf54956b1a5"
+        },
+        {
+          "name": "mtp.layers.0.mlp.experts.down_proj",
+          "shard": "model-00062-of-00131.safetensors",
+          "offset": 1832518400,
+          "size": 1677721600,
+          "sha256": "539c46234f73bac70450f731f40e715f77ac32faf77def0f3f800e58aaabbbc0"
+        },
+        {
+          "name": "mtp.layers.0.mlp.experts.gate_up_proj",
+          "shard": "model-00060-of-00131.safetensors",
+          "offset": 115918328,
+          "size": 3355443200,
+          "sha256": "839e98f9642ebc884b178abd2090b6dc8b0bcd81ed92d7f7a08314c6a68f96d5"
+        },
+        {
+          "name": "mtp.layers.0.mlp.gate.weight",
+          "shard": "model-00066-of-00131.safetensors",
+          "offset": 1716599952,
+          "size": 2621440,
+          "sha256": "f0d35fa41b360a08bc0c5b1e5766aa42df960291716ee189208b5d2599462c20"
+        },
+        {
+          "name": "mtp.layers.0.mlp.shared_expert.down_proj.weight",
+          "shard": "model-00076-of-00131.safetensors",
+          "offset": 1935412680,
+          "size": 3276800,
+          "sha256": "d2ced8c81367cc494599d1a8cdc279c3dd6579b628ded05acd7495e99cee01d8"
+        },
+        {
+          "name": "mtp.layers.0.mlp.shared_expert.gate_proj.weight",
+          "shard": "model-00072-of-00131.safetensors",
+          "offset": 1832518528,
+          "size": 3276800,
+          "sha256": "f4a81109165853b3b64f36d809f98094b599763364070f5fa079200e1c386d4c"
+        },
+        {
+          "name": "mtp.layers.0.mlp.shared_expert.up_proj.weight",
+          "shard": "model-00072-of-00131.safetensors",
+          "offset": 1835795328,
+          "size": 3276800,
+          "sha256": "172586861eea53efbff10afc43ded5b6e49c83879e9efc01e089c652bbb0a156"
+        },
+        {
+          "name": "mtp.layers.0.mlp.shared_expert_gate.weight",
+          "shard": "model-00070-of-00131.safetensors",
+          "offset": 1832518400,
+          "size": 5120,
+          "sha256": "acdd306d9996d356e4667a16ff63af6fef086fc7f570f1bc00bbe882a2a93f6e"
+        },
+        {
+          "name": "mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight",
+          "shard": "model-00078-of-00131.safetensors",
+          "offset": 1832518424,
+          "size": 81920,
+          "sha256": "c5782dd92b479a1f8ef43d683fe9c917fd9e8fba81f23c1aae8817bfe4b476a6"
+        },
+        {
+          "name": "mtp.layers.0.mlp_hyper_connection.hc_norm.weight",
+          "shard": "model-00082-of-00131.safetensors",
+          "offset": 1935412656,
+          "size": 20480,
+          "sha256": "21a504876b5e7b788301557c68dfb757999430eba36c66ec8ab96a63604dbfd1"
+        },
+        {
+          "name": "mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight",
+          "shard": "model-00086-of-00131.safetensors",
+          "offset": 1935412696,
+          "size": 6553600,
+          "sha256": "b71240036dea954e034d5ae04e097bcd7ac51cb28a44e4c93d198af3447278a1"
+        },
+        {
+          "name": "mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight",
+          "shard": "model-00088-of-00131.safetensors",
+          "offset": 1832518424,
+          "size": 6553600,
+          "sha256": "40756866bf2a5e82c28e407f717b6fa07614d593f78e79c7ceb2cd4ffe6dda94"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.indexer.index_qk_proj.weight",
+          "shard": "model-00090-of-00131.safetensors",
+          "offset": 1832518416,
+          "size": 3276800,
+          "sha256": "2befafae6e944c1fc651fd73d4d527eb6f138a6c1679065b003128ee3150e859"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.indexer.k_layernorm.weight",
+          "shard": "model-00094-of-00131.safetensors",
+          "offset": 1935412672,
+          "size": 256,
+          "sha256": "2db621f6a08b4085756fc69d60a4a1bd1d7fbf5d406456d2477075842efaae54"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.indexer.q_layernorm.weight",
+          "shard": "model-00100-of-00131.safetensors",
+          "offset": 1716599968,
+          "size": 256,
+          "sha256": "afaf59f68e251939970ffdeacad0667dffc657a522bea62cdc44a52816fc49d6"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.k_norm.weight",
+          "shard": "model-00102-of-00131.safetensors",
+          "offset": 1935412648,
+          "size": 512,
+          "sha256": "8f924b0357cf936e14fc34518205d000e1423aa60626827df81b0804fae8cdfd"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.k_proj.weight",
+          "shard": "model-00108-of-00131.safetensors",
+          "offset": 1832518624,
+          "size": 2621440,
+          "sha256": "1a295dc2d6e633e808aeb19e00c97856a1817bbfcc83f5b610e2bfcacfcb8c38"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.o_proj.weight",
+          "shard": "model-00106-of-00131.safetensors",
+          "offset": 1832518400,
+          "size": 31457280,
+          "sha256": "9d2fcf0ac6ac19de87f638f710cfd1af6ad14141e75b7d3d5d29fbd06f374219"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.q_norm.weight",
+          "shard": "model-00112-of-00131.safetensors",
+          "offset": 1935412664,
+          "size": 512,
+          "sha256": "57957aa1e7c5a3ac628bff0ec5522ad55a39b8c0b8bd2d324ae640e3771617ef"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.q_proj.weight",
+          "shard": "model-00108-of-00131.safetensors",
+          "offset": 1835140064,
+          "size": 62914560,
+          "sha256": "5220aef3d288f40759f7356af9ef453e5ac0256a38749a9bb803a4e9db58150d"
+        },
+        {
+          "name": "mtp.layers.0.self_attn.v_proj.weight",
+          "shard": "model-00108-of-00131.safetensors",
+          "offset": 1898054624,
+          "size": 2621440,
+          "sha256": "39cb12f5424e965fa71fb81db0ee230c701b7b1e0b72c36641fde7e0e41bff41"
+        },
+        {
+          "name": "mtp.pre_fc_norm_embedding.weight",
+          "shard": "model-00114-of-00131.safetensors",
+          "offset": 1832518392,
+          "size": 5120,
+          "sha256": "04c4a570850e06f2d8913da8220d54d4c7f87db6eb6d45480b938e8ba41d6a86"
+        },
+        {
+          "name": "mtp.pre_fc_norm_hidden.weight",
+          "shard": "model-00118-of-00131.safetensors",
+          "offset": 1716599944,
+          "size": 20480,
+          "sha256": "b933b44559879449b1baf2af8385c5c237347307e3fd452394870cb53e6eab6d"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+diff --git a/src/ik2/ik2_main.cu b/src/ik2/ik2_main.cu
+index 3a4a9f0..2797b37 100644
+--- a/src/ik2/ik2_main.cu
++++ b/src/ik2/ik2_main.cu
+@@ -7000,6 +7000,7 @@ int main(int argc, char** argv) {
+             const RowSampler suffix_sample = temp > 0 ? RowSampler(pick) : RowSampler{};
+             int suffix_at = 0;
+             SuffixStats suffix_stats;
++            const uint64_t spec_acc0 = sctl.accepted, spec_off0 = sctl.drafted;   // KeeFerence: this request's drafts
+             size_t next_placement = hist.size() + kPlacementInterval;
+             for (int i = 0; i < max_new; ++i) {
+                 if (g_managed_experts && hist.size() >= next_placement) {
+@@ -7110,7 +7111,8 @@ int main(int argc, char** argv) {
+             if (serve_maya)
+                 std::printf("DONE %d %zu %.1f %.1f %s %d %d %d\n", n_out, ids.size(), (t1 - t0) * 1e3,
+                             (now() - t1) * 1e3, std::strcmp(reason, "cancelled") == 0 ? "cancel" : reason,
+-                            suffix_stats.accepted, suffix_stats.offered, cached);
++                            suffix_stats.accepted + (int) (sctl.accepted - spec_acc0),
++                            suffix_stats.offered + (int) (sctl.drafted - spec_off0), cached);
+             else
+                 std::printf("@END %s %zu %d %.3f %.3f\n", reason, ids.size(), cached, t1 - t0, now() - t1);
+             std::fflush(stdout);

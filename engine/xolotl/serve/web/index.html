@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeeFerence</title>
+<meta name="theme-color" content="#102820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KeeFerence">
+<link rel="manifest" href="web/manifest.webmanifest">
+<link rel="icon" href="web/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="web/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="web/icon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="web/icon-180.png" sizes="180x180">
+<link rel="stylesheet" href="web/tokens.css">
+<link rel="stylesheet" href="web/components.css">
+<link rel="stylesheet" href="web/app.css">
+<script>
+  // the theme before the first paint: the saved choice, else the system's
+  try {
+    const t = localStorage.getItem("strata.theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<header class="st-header">
+  <span class="st-header__brand">KeeFerence</span>
+  <span class="st-header__model" id="hdr-model" hidden></span>
+  <nav class="st-tabs" role="tablist" aria-label="Views" data-i18n-label="tab.views">
+    <button class="st-tab" role="tab" id="tab-btn-chat" aria-controls="view-chat" aria-selected="true" data-tab="chat">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-chat"/></svg><span data-i18n="tab.chat">Chat</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-images" aria-controls="view-images" aria-selected="false" data-tab="images" hidden>
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-image"/></svg><span data-i18n="tab.images">Images</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-models" aria-controls="view-models" aria-selected="false" data-tab="models">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-layers"/></svg><span>Models</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-monitor" aria-controls="view-monitor" aria-selected="false" data-tab="monitor">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-activity"/></svg><span data-i18n="tab.monitor">Monitor</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-log" aria-controls="view-log" aria-selected="false" data-tab="log">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-log"/></svg><span>Log</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-settings" aria-controls="view-settings" aria-selected="false" data-tab="settings">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-settings"/></svg><span>Settings</span></button>
+    <button class="st-tab" role="tab" id="tab-btn-about" aria-controls="view-about" aria-selected="false" data-tab="about">
+      <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-info"/></svg><span data-i18n="tab.about">About</span></button>
+  </nav>
+  <span class="st-header__spacer"></span>
+  <select class="model-select" id="model-select" title="The model that answers. One is in memory at a time."
+          aria-label="Model" hidden></select>
+  <span class="st-pill" id="pill" data-state="idle" role="status" aria-live="polite">
+    <span class="st-pill__dot"></span><span id="pill-text" data-i18n="pill.connecting">Connecting&hellip;</span></span>
+  <button class="st-btn st-btn--secondary" id="unload-btn" type="button" title="Waiting for the server" disabled>&hellip;</button>
+  <button class="st-btn st-btn--icon" id="theme-btn" title="Light / dark" aria-label="Switch between light and dark" data-i18n-title="theme.title" data-i18n-label="theme.label">
+    <svg class="st-icon"><use id="theme-icon" href="web/sprite.svg#i-moon"/></svg></button>
+</header>
+
+<main>
+  <!-- ============================ Chat ============================ -->
+  <section class="view view--chat" id="view-chat" role="tabpanel" aria-labelledby="tab-btn-chat">
+    <!-- the chats kept in this browser (Chat settings > Chats): the open one is the chat on the right -->
+    <aside class="chat-sidebar" id="sidebar" data-open="true" aria-label="Chats" data-i18n-label="sidebar.title" hidden>
+      <div class="sidebar-head">
+        <button class="st-btn st-btn--icon" id="sidebar-toggle" type="button" title="Collapse the chat list" aria-label="Collapse the chat list" aria-expanded="true">
+          <svg class="st-icon"><use href="web/sprite.svg#i-chevron"/></svg></button>
+        <span class="card-title sidebar-title" data-i18n="sidebar.title">Chats</span>
+        <button class="st-btn st-btn--icon" id="sidebar-new" type="button" title="New chat" aria-label="New chat" data-i18n-title="chat.new" data-i18n-label="chat.new">
+          <svg class="st-icon"><use href="web/sprite.svg#i-new-chat"/></svg></button>
+      </div>
+      <input class="st-input sidebar-search" id="sidebar-search" type="search" placeholder="Search chats"
+             autocomplete="off" aria-label="Search chats" data-i18n-placeholder="sidebar.search" data-i18n-label="sidebar.search">
+      <div class="sidebar-list" id="sidebar-list"></div>
+      <p class="muted small sidebar-foot" id="sidebar-foot"></p>
+    </aside>
+    <div class="chat-main">
+      <div class="chat-parent" id="chat-parent" hidden></div>
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat" id="chat">
+          <div class="chat-empty" id="chat-empty">
+            <div class="chat-empty__title" data-i18n="chat.empty">Ask anything</div>
+            <div class="chat-empty__sub" id="chat-empty-sub">The model runs on this PC. Nothing leaves it.</div>
+          </div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <form class="st-composer" id="composer">
+          <div class="attachments" id="attachments" hidden></div>
+          <textarea id="input" rows="2" placeholder="Ask anything&hellip;" aria-label="Message" data-i18n-placeholder="composer.placeholder" data-i18n-label="composer.message"></textarea>
+          <div class="st-composer__bar">
+            <button type="button" class="st-btn st-btn--icon" id="attach-btn" title="Attach a text file (or drop it here)" aria-label="Attach a file" data-i18n-label="composer.attachLabel">
+              <svg class="st-icon"><use href="web/sprite.svg#i-attach"/></svg></button>
+            <input type="file" id="file" multiple hidden>
+            <button type="button" class="st-btn st-btn--icon" id="new-btn" title="New chat" aria-label="New chat" data-i18n-title="chat.new" data-i18n-label="chat.new">
+              <svg class="st-icon"><use href="web/sprite.svg#i-new-chat"/></svg></button>
+            <button type="button" class="st-btn st-btn--icon" id="export-btn" title="Save this chat as Markdown" aria-label="Save this chat" data-i18n-title="composer.save" data-i18n-label="composer.saveLabel">
+              <svg class="st-icon"><use href="web/sprite.svg#i-download"/></svg></button>
+            <button type="button" class="st-btn st-btn--secondary chat-settings-button" id="sampling-btn" title="Chat settings" aria-label="Chat settings" data-i18n-title="drawer.title" data-i18n-label="drawer.title">
+              <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-settings"/></svg>
+              <span class="chat-settings-label" data-i18n="drawer.title">Chat settings</span><span class="chat-settings-short" aria-hidden="true" data-i18n="drawer.short">Settings</span></button>
+            <span class="spacer"></span>
+            <span class="composer-hint" id="composer-hint"></span>
+            <button type="button" class="st-btn st-btn--secondary" id="stop-btn" hidden>
+              <svg class="st-icon st-icon--sm"><use href="web/sprite.svg#i-stop"/></svg><span data-i18n="composer.stop">Stop</span></button>
+            <button type="submit" class="st-btn st-btn--primary st-btn--send" id="send-btn" aria-label="Send" data-i18n-label="composer.send">
+              <svg class="st-icon"><use href="web/sprite.svg#i-send"/></svg></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Engine log ============================ -->
+  <section class="view view--log" id="view-log" role="tabpanel" aria-labelledby="tab-btn-log" hidden>
+    <div class="log-view">
+      <div class="log-bar">
+        <span class="card-title">Engine log</span>
+        <span class="muted small" id="log-path"></span>
+        <span class="st-header__spacer"></span>
+        <input class="st-input log-filter" id="log-filter" type="search" placeholder="Filter (text or /regex/)" aria-label="Filter the log">
+        <label class="log-opt"><input type="checkbox" id="log-hide-tokens" checked> hide per-request lines</label>
+        <label class="log-opt"><input type="checkbox" id="log-follow" checked> follow</label>
+        <button class="st-btn st-btn--secondary" id="log-clear" type="button">Clear</button>
+      </div>
+      <pre class="log-pre" id="log-pre" tabindex="0"></pre>
+      <div class="muted small" id="log-foot"></div>
+    </div>
+  </section>
+
+  <!-- ============================ Images ============================ -->
+  <section class="view view--images" id="view-images" role="tabpanel" aria-labelledby="tab-btn-images" hidden>
+    <div class="about">
+      <form class="st-card img-form" id="img-form">
+        <span class="card-title" id="img-title">Make an image</span>
+        <textarea class="st-input img-prompt" id="img-prompt" rows="3" placeholder="Describe the image&hellip;" aria-label="Prompt"></textarea>
+        <div class="img-row">
+          <label class="st-field">Size
+            <select class="st-input" id="img-size">
+              <option>1024x1024</option><option>1536x1024</option><option>1024x1536</option>
+              <option>768x768</option><option>512x512</option></select></label>
+          <label class="st-field">Seed
+            <input class="st-input" id="img-seed" type="number" min="0" placeholder="random"></label>
+          <button type="submit" class="st-btn st-btn--primary" id="img-go">Generate</button>
+        </div>
+        <span class="composer-hint" id="img-hint">One image at a time; a chat request waits for it (and the other way round).</span>
+      </form>
+      <div class="img-results" id="img-results"></div>
+    </div>
+  </section>
+
+  <!-- ============================ Monitor ============================ -->
+  <section class="view view--monitor" id="view-monitor" role="tabpanel" aria-labelledby="tab-btn-monitor" hidden>
+    <div class="monitor">
+      <div class="st-card state-card">
+        <div class="state-card__head">
+          <span class="card-title">Model state</span>
+          <span class="state-card__model" id="state-model" hidden></span>
+          <span class="badges" id="state-badges">
+            <span class="st-badge" data-s="idle">Idle</span>
+            <span class="st-badge" data-s="unloaded">Unloaded</span>
+            <span class="st-badge st-badge--reading" data-s="reading">Reading</span>
+            <span class="st-badge st-badge--generating" data-s="generating">Generating</span>
+            <span class="st-badge st-badge--queued" data-s="queued">Queued</span>
+            <span class="st-badge st-badge--error" data-s="error">Error</span>
+          </span>
+        </div>
+        <div class="state-card__row"><span id="state-label">Waiting for a request</span><span class="muted" id="state-detail"></span></div>
+        <div class="st-progress" id="state-progress"><div class="st-progress__bar" id="state-bar" style="width:0%"></div></div>
+        <div class="slot-bars" id="slot-bars" hidden></div>
+        <div class="muted slot-bars__wait" id="slot-wait" hidden></div>
+      </div>
+
+      <div class="metrics" id="metrics">
+        <!-- filled by app.js: Speed, GPU load, VRAM, GPU temp, Power, PCIe, CPU, Disk read, RAM, File cache -->
+      </div>
+
+      <div class="monitor-row">
+        <div class="st-card req-card">
+          <div class="req-head"><span class="card-title">Recent requests</span>
+            <button class="st-btn st-btn--secondary" id="req-all" hidden>Show all</button></div>
+          <div class="table-wrap" id="req-wrap">
+            <table class="st-table" id="req-table">
+              <thead><tr><th>Time</th><th title="Done, Max tokens, Stopped, Closed, Error, Timeout: hover a dot">St</th><th title="The agent's working folder and the start of the conversation's first message (↻: of its summary after a compaction)">Conversation</th><th class="num">Prompt</th><th class="num">Reused</th><th class="num">Output</th>
+                <th class="num" title="New prompt tokens per second, excluding reused cache tokens (engine prompt time)">Prefill t/s</th><th class="num">Decode t/s</th><th class="num" title="Speculative draft tokens the model accepted, of those the drafter offered">Drafts</th><th class="num col-hit" title="VRAM hit rate. While writing the answer: the share of the experts looked up that were already in VRAM. Experts the GPU read over PCIe (--pcie-frac) are not counted in it; their share of all routed experts is shown after it (+N% PCIe)">VRAM HR</th><th class="num">Duration</th></tr></thead>
+              <tbody id="req-body"><tr><td colspan="9" class="muted">No requests yet</td></tr></tbody>
+            </table>
+          </div>
+          <p class="muted req-totals" id="req-totals"></p>
+        </div>
+      </div>
+
+      <div class="st-card cc-card" id="cc-card">
+        <div class="req-head"><span class="card-title">Conversation cache</span><span class="muted small" id="cc-sum"></span></div>
+        <div class="cc-bars" id="cc-bars" hidden>
+          <div><div class="bar-row"><span>Parked conversations</span><span class="muted" id="cc-slots-text">&ndash;</span></div>
+            <div class="st-progress"><div class="st-progress__bar" id="cc-slots-bar" style="width:0%"></div></div></div>
+          <div><div class="bar-row"><span>Their memory (RAM)</span><span class="muted" id="cc-mem-text">&ndash;</span></div>
+            <div class="st-progress"><div class="st-progress__bar" id="cc-mem-bar" style="width:0%"></div></div></div>
+        </div>
+        <dl class="facts" id="cc-facts"></dl>
+        <p class="muted small cc-note" id="cc-note"></p>
+      </div>
+
+      <div class="st-card mcp-card" id="mcp-card" hidden>
+        <div class="req-head"><span class="card-title">MCP servers</span><span class="muted small" id="mcp-sum"></span></div>
+        <div class="mcp-list" id="mcp-list"></div>
+        <p class="muted small mcp-note">Their tools run on this PC with your rights, when the model decides to call them
+          (in this page's chat only; switch it off in Sampling).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ About ============================ -->
+  <section class="view view--about" id="view-about" role="tabpanel" aria-labelledby="tab-btn-about" hidden>
+    <div class="about">
+      <div class="st-card">
+        <span class="card-title">Model and engine</span>
+        <dl class="facts" id="facts-engine"></dl>
+      </div>
+      <div class="st-card">
+        <span class="card-title">This PC</span>
+        <dl class="facts" id="facts-hw"></dl>
+      </div>
+      <div class="st-card">
+        <span class="card-title">Connect your tools</span>
+        <p class="muted">Any OpenAI- or Anthropic-compatible client works with these addresses.</p>
+        <dl class="facts" id="facts-api"></dl>
+      </div>
+      <div class="st-card">
+        <span class="card-title">Settings</span>
+        <div class="st-field">
+          <label class="st-label" for="api-key">API key <output>only if the server was started with one</output></label>
+          <input class="st-input" id="api-key" type="password" autocomplete="off" placeholder="Not needed">
+        </div>
+        <div class="st-field">
+          <label class="st-label" for="lang"><span data-i18n="settings.language">Language</span></label>
+          <select class="st-input" id="lang"></select>
+          <span class="muted small" data-i18n="settings.languageNote">Chat, its settings and the buttons above are translated. The Monitor, Images and About views are still in English.</span>
+        </div>
+        <div class="toggle-row"><span>Dark theme</span>
+          <button class="st-toggle" id="dark-toggle" role="switch" aria-checked="false" aria-label="Dark theme"></button></div>
+        <p class="muted small">Chats, settings and the key are kept in this browser only.
+          <a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">Strata on GitHub</a></p>
+      </div>
+      <div class="st-card cfg-card" id="cfg-card" hidden>
+        <div class="req-head"><span class="card-title">Model settings</span><span class="muted small" id="cfg-file"></span></div>
+        <p class="muted small">Kept in the model's run config for every client. An empty field is the default. They
+          take effect the next time the model starts (close Strata's window and start it again).</p>
+        <form class="cfg-form" id="cfg-form"></form>
+        <div class="cfg-actions"><button class="st-btn st-btn--primary" id="cfg-save" type="button">Save</button>
+          <span class="muted small" id="cfg-msg" role="status"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Models ============================ -->
+  <section class="view view--models" id="view-models" role="tabpanel" aria-labelledby="tab-btn-models" hidden>
+    <div class="models">
+      <nav class="models-subtabs" role="tablist" aria-label="Models">
+        <button type="button" class="models-subtab" id="models-subtab-start" role="tab" aria-selected="true">Start a model</button>
+        <button type="button" class="models-subtab" id="models-subtab-download" role="tab" aria-selected="false" hidden>Download models</button>
+        <button type="button" class="models-subtab" id="models-subtab-compat" role="tab" aria-selected="false">Compatibility</button>
+      </nav>
+      <div class="models-pane" id="models-pane-start">
+        <div class="st-card models-card" id="model-selection">
+          <div class="models-head"><span class="card-title">Models</span>
+            <button type="button" class="st-btn st-btn--icon" id="models-refresh" title="Refresh" aria-label="Refresh the model list">
+              <svg class="st-icon"><use href="web/sprite.svg#i-refresh"/></svg></button></div>
+          <p class="muted small">The models configured in KeeFerence. Pick a card, adjust its options, and start or switch to it.</p>
+          <div class="model-list" id="model-list"></div>
+          <div class="models-empty" id="models-empty" hidden>
+            <p class="muted">No model cards are configured yet. Download a model, or add model files already on this PC.</p>
+            <button type="button" class="st-btn st-btn--primary st-btn--sm" id="models-empty-add">Add a model</button>
+          </div>
+          <div class="model-launch-controls" id="model-launch-controls" hidden>
+            <p class="muted small">Selected: <strong id="model-launch-name"></strong></p>
+            <div class="st-progress model-loading" id="model-loading" hidden><div class="st-progress__bar"></div></div>
+            <div class="model-actions">
+              <button type="button" class="st-btn st-btn--primary" id="model-start">Start</button>
+              <button type="button" class="st-btn st-btn--secondary" id="model-stop">Stop</button>
+              <span class="model-progress" id="model-progress" role="status" aria-live="polite"></span>
+            </div>
+            <p class="small" id="model-reload-pending" role="status" hidden>Saved settings differ from the running engine. Press Start to reload it with them (the conversation cache is dropped).</p>
+            <p class="msg-error" id="model-start-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="st-card model-detail" id="model-detail" hidden>
+          <div class="model-detail__head"><span class="card-title" id="model-detail-name"></span><span id="model-detail-state"></span></div>
+          <div class="model-settings-head">
+            <p class="muted small" id="model-detail-profile"></p>
+            <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-defaults" title="Reset options on this card back to defaults">Defaults</button>
+          </div>
+          <p class="msg-error" id="model-detail-error" role="alert" hidden></p>
+          <nav class="model-card-tabs" role="tablist" aria-label="Model settings">
+            <button type="button" class="model-card-tab" id="model-card-tab-generation" role="tab" aria-controls="model-card-panel-generation" aria-selected="true" tabindex="0">Generation</button>
+            <button type="button" class="model-card-tab" id="model-card-tab-memory" role="tab" aria-controls="model-card-panel-memory" aria-selected="false" tabindex="-1">Memory &amp; GPU</button>
+            <button type="button" class="model-card-tab" id="model-card-tab-speed" role="tab" aria-controls="model-card-panel-speed" aria-selected="false" tabindex="-1">Speed</button>
+            <button type="button" class="model-card-tab" id="model-card-tab-template" role="tab" aria-controls="model-card-panel-template" aria-selected="false" tabindex="-1">Template</button>
+            <button type="button" class="model-card-tab" id="model-card-tab-calibration" role="tab" aria-controls="model-card-panel-calibration" aria-selected="false" tabindex="-1">Calibration</button>
+            <button type="button" class="model-card-tab" id="model-card-tab-files" role="tab" aria-controls="model-card-panel-files" aria-selected="false" tabindex="-1">Files</button>
+          </nav>
+          <p class="msg-warn small" id="model-tradeoff-warning" role="status" hidden></p>
+          <div class="model-options" id="model-options"></div>
+          <section class="model-card-panel" id="model-card-panel-template" role="tabpanel" aria-labelledby="model-card-tab-template" tabindex="0" hidden>
+            <p class="st-label" id="model-template-status" role="status" aria-live="polite">Loading saved template choice...</p>
+            <p class="msg-error" id="model-template-error" role="alert" hidden></p>
+            <div class="model-template" id="model-template">
+              <p class="muted small">Review the model's embedded template before choosing it. The frontend template is the default.</p>
+              <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-template-frontend">Use frontend template</button>
+              <div id="model-template-review" hidden>
+                <div class="st-field">
+                  <label class="st-label" for="model-template-mode">Template for this card</label>
+                  <select class="st-input" id="model-template-mode">
+                    <option value="frontend">Frontend template (default)</option>
+                    <option value="embedded">Model's embedded template</option>
+                  </select>
+                </div>
+                <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-template-inspect" hidden>View GGUF chat template</button>
+                <div id="model-template-source-review" hidden>
+                  <p class="msg-warn">The scan highlights suspicious constructs; inspect the source carefully before enabling it.</p>
+                  <ul class="template-risks" id="model-template-risks"></ul>
+                  <p class="muted small template-hash">Reviewed SHA-256: <code id="model-template-hash"></code></p>
+                  <div class="template-source" role="region" aria-label="Embedded template source with line numbers" tabindex="0">
+                    <div id="model-template-source"></div>
+                  </div>
+                </div>
+                <label class="template-ack" id="model-template-ack-row" hidden>
+                  <input type="checkbox" id="model-template-ack">
+                  I reviewed this source and accept using the embedded template.
+                </label>
+                <button type="button" class="st-btn st-btn--primary st-btn--sm" id="model-template-save" disabled>Save template choice</button>
+              </div>
+            </div>
+          </section>
+          <section class="model-card-panel" id="model-card-panel-calibration" role="tabpanel" aria-labelledby="model-card-tab-calibration" tabindex="0" hidden>
+        <div class="model-calibration" id="model-calibration" hidden>
+          <div class="model-calibration__head"><span class="st-label">Calibration</span><span id="model-calibration-state"></span></div>
+          <p class="muted small" id="model-calibration-text"></p>
+          <p class="muted small" id="model-calibration-prefill" hidden></p>
+          <p class="muted small model-calibration__report" id="model-calibration-report" hidden>
+            <span id="model-calibration-report-text"></span>
+            <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-calibration-report-show">Show the report</button>
+          </p>
+          <div class="st-progress" id="model-calibration-progress" hidden><div class="st-progress__bar" id="model-calibration-bar"></div></div>
+          <details class="calibration-manual">
+            <summary>Manual benchmark options</summary>
+            <p class="muted small">Measure PCIe share and MTP draft confidence on a synthetic workload. No conversation history is collected. Worker/cache/context sweeps, resume and automatic recalibration are not implemented.</p>
+            <label class="model-calibration__auto"><input type="checkbox" id="calibration-manual-enabled"> Use these options for a manual benchmark</label>
+            <fieldset id="calibration-manual-fields" class="calibration-manual-fields" disabled>
+              <legend class="st-label">Manual benchmark settings</legend>
+              <div class="st-field"><label class="st-label" for="calibration-mode">Mode</label>
+                <select id="calibration-mode" class="st-input"><option value="quick">Quick</option><option value="thorough">Thorough</option></select></div>
+              <div class="st-field"><label class="st-label" for="calibration-workload">Workload</label>
+                <select id="calibration-workload" class="st-input"><option value="chat">Short chat</option><option value="long_context" disabled>Long context (current settings, up to 256K)</option><option value="coding">Coding</option><option value="tools" disabled>Tool calling (not implemented)</option><option value="custom">Custom prompt</option></select></div>
+              <div class="st-field"><label class="st-label" for="calibration-budget">Time budget (minutes)</label>
+                <input id="calibration-budget" class="st-input" type="number" min="1" max="1440" step="0.5" value="30"></div>
+              <div class="st-field"><label class="st-label" for="calibration-label">Run label (optional)</label>
+                <input id="calibration-label" class="st-input" type="text" maxlength="64" autocomplete="off" placeholder="Up to 64 printable ASCII characters"></div>
+              <div class="st-field calibration-wide" id="calibration-custom-field" hidden><label class="st-label" for="calibration-custom">Explicit custom prompt</label>
+                <textarea id="calibration-custom" class="st-input" rows="5" maxlength="16384" autocomplete="off" spellcheck="false" aria-describedby="calibration-custom-help"></textarea>
+                <span class="muted small" id="calibration-custom-help">At most 16384 UTF-8 bytes. This text is used only when Custom prompt is selected and is not saved in benchmark history.</span></div>
+              <label class="model-calibration__auto"><input id="calibration-memory" type="checkbox" disabled> Probe memory at the selected context</label>
+              <label class="model-calibration__auto"><input id="calibration-resume" type="checkbox" disabled> Resume matching completed trials</label>
+              <label class="model-calibration__auto calibration-wide"><input id="calibration-compare" type="checkbox" disabled aria-describedby="calibration-compare-warning"> Compare speed settings that may reduce accuracy</label>
+              <p class="muted small calibration-wide" id="calibration-compare-warning">Memory probes, resume and accuracy-tradeoff comparisons are not implemented. This sweep keeps KV precision and math settings fixed; it checks greedy token traces, not general model accuracy.</p>
+            </fieldset>
+          </details>
+          <div class="model-actions">
+            <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-calibrate"
+                    title="Compare candidate engine settings for this model at these options">Calibrate</button>
+            <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-calibrate-cancel" hidden>Cancel</button>
+            <label class="model-calibration__auto"><input type="checkbox" id="model-calibration-auto">
+              Recalibrate when settings change</label>
+          </div>
+          <div id="model-calibration-experiment" class="calibration-experiment" hidden></div>
+        </div>
+      </section>
+      <section class="model-card-panel" id="model-card-panel-files" role="tabpanel" aria-labelledby="model-card-tab-files" tabindex="0" hidden>
+            <div class="model-folder" id="model-folder" hidden>
+              <span class="st-label">Model folder</span>
+              <div class="model-folder__row"><code id="model-folder-path"></code>
+                <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-folder-change">Change...</button></div>
+              <p class="muted small">Moved the model's files? Point the card at the folder they are in now.</p>
+            </div>
+            <div class="model-folder" id="model-files" hidden>
+              <span class="st-label">Files and sizes</span>
+              <ul class="model-files" id="model-files-list"></ul>
+              <p class="muted small" id="model-files-total"></p>
+            </div>
+            <div class="model-folder" id="model-draft" hidden>
+              <span class="st-label" id="model-draft-label">MTP draft layer</span>
+              <div class="model-folder__row"><code id="model-draft-path"></code>
+                <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-draft-change">Choose...</button></div>
+              <p class="muted small" id="model-draft-help">The model's draft layer guesses tokens ahead for faster answers.</p>
+            </div>
+            <div class="model-remove" id="model-pin-box">
+              <span class="st-label">Start at startup</span>
+              <div class="model-remove__row"><p class="muted small" id="model-pin-note">Start this model whenever the server starts.</p>
+                <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-pin">Pin</button></div>
+            </div>
+            <div class="model-remove" id="model-remove-box" hidden>
+              <span class="st-label">Card</span>
+              <div class="model-remove__row"><p class="muted small">Remove this card from the list; model files stay on disk.</p>
+                <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="model-remove">Remove card</button></div>
+            </div>
+            <details class="danger-zone" id="danger-zone" hidden>
+              <summary>Danger zone</summary>
+              <p class="muted small">Delete downloaded model files from this PC and remove this card. This cannot be undone.</p>
+              <button type="button" class="st-btn st-btn--danger st-btn--sm" id="model-delete">Delete this model</button>
+            </details>
+          </section>
+        </div>
+      </div>
+      <div class="models-pane" id="models-pane-download" hidden>
+        <div class="st-card local-models" id="local-models" hidden>
+          <div class="models-head"><span class="card-title">Model files already on this PC</span></div>
+          <p class="muted small">Pick a model's .gguf file in its folder. KeeFerence creates a card and leaves files in place.</p>
+          <div><button type="button" class="st-btn st-btn--primary st-btn--sm" id="local-models-pick">Choose a model file...</button></div>
+          <p class="msg-error" id="local-models-error" role="alert" hidden></p>
+        </div>
+        <div class="st-card downloads" id="downloads" hidden>
+          <div class="models-head"><span class="card-title">Downloads</span>
+            <button type="button" class="st-btn st-btn--icon" id="downloads-refresh" title="Refresh" aria-label="Refresh the downloads">
+              <svg class="st-icon"><use href="web/sprite.svg#i-refresh"/></svg></button></div>
+          <div class="downloads-body" id="downloads-body">
+            <p class="muted small">GGUF models from Hugging Face via <code>hfdownloader</code>.</p>
+            <section class="dl-dest" id="downloads-dest" aria-labelledby="downloads-dest-title">
+              <div class="dl-dest__head">
+                <svg class="st-icon dl-dest__icon" aria-hidden="true"><use href="web/sprite.svg#i-disk"/></svg>
+                <h3 class="dl-dest__title" id="downloads-dest-title">Download to</h3>
+                <div class="dl-dest__actions">
+                  <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="downloads-dest-reset" hidden>Use the default</button>
+                  <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="downloads-dest-change" aria-describedby="downloads-dest-title">Change&hellip;</button>
+                </div>
+              </div>
+              <dl class="dl-dest__where">
+                <dt>Drive</dt><dd class="dl-dest__drive" id="downloads-dest-drive">-</dd>
+                <dt>Folder</dt><dd><code class="dl-dest__path" id="downloads-dest-path"></code></dd>
+              </dl>
+              <p class="dl-dest__which" id="downloads-dest-default"></p>
+              <div class="st-progress dl-dest__gauge" id="downloads-dest-gauge" role="meter" aria-label="Space used on the drive downloads go to"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="st-progress__bar" id="downloads-dest-gauge-bar"></div></div>
+              <p class="downloads-disk" id="downloads-disk" hidden></p>
+              <p class="msg-warn" id="downloads-dest-warn" role="status" hidden></p>
+            </section>
+            <div class="downloads-list" id="downloads-list"></div>
+            <form class="downloads-link" id="downloads-link-form" autocomplete="off" novalidate>
+              <label class="st-label" for="downloads-url">Hugging Face link to a .gguf file</label>
+              <div class="downloads-link__row">
+                <input class="st-input" id="downloads-url" type="text" inputmode="url" spellcheck="false" autocapitalize="off"
+                       placeholder="https://huggingface.co/… or hf://owner/repo/model.gguf">
+                <button type="submit" class="st-btn st-btn--secondary" id="downloads-check">Check</button></div>
+              <label class="st-label" for="downloads-profile">Run it as</label>
+              <select class="st-input" id="downloads-profile"></select>
+              <p class="muted small">Match the model to an engine family so a card is made after downloading.</p>
+              <p class="msg-error" id="downloads-link-error" role="alert" hidden></p>
+              <div class="downloads-parts" id="downloads-parts" hidden></div>
+              <div class="downloads-confirm" id="downloads-confirm" hidden></div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="models-pane" id="models-pane-compat" hidden>
+        <div class="st-card compat">
+          <div class="models-head"><span class="card-title">Compatibility</span>
+            <button type="button" class="st-btn st-btn--icon" id="compat-refresh" title="Refresh" aria-label="Refresh the table">
+              <svg class="st-icon"><use href="web/sprite.svg#i-refresh"/></svg></button></div>
+          <p class="muted small">How the models calibrated on this server ran on this PC, in the columns of the README's
+            compatibility table: <strong>Pass</strong> for a calibration that finished, <strong>Fail</strong> for one that did
+            not. Add your notes, then copy or save the table and paste it into an issue on the project's GitHub page, so
+            others with the same hardware know what to expect. It lists this PC's hardware and the models' names: look it
+            over first.</p>
+          <div class="compat-scroll"><table class="st-table compat-table" id="compat-table"></table></div>
+          <p class="muted" id="compat-empty" hidden>No model has been calibrated on this server yet: calibrate one under
+            <strong>Start a model</strong>, then come back.</p>
+          <p class="muted small" id="compat-build"></p>
+          <div class="model-actions">
+            <button type="button" class="st-btn st-btn--primary st-btn--sm" id="compat-copy">Copy</button>
+            <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="compat-save">Save</button>
+          </div>
+          <p class="muted small" id="compat-result" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ Settings ============================ -->
+  <section class="view view--settings" id="view-settings" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
+    <div class="settings">
+      <p class="msg-warn" id="settings-restart-note" role="status" hidden>Saved. Restart the server for listener/root changes to apply.</p>
+      <div class="st-card alerts-settings" id="server-settings" hidden>
+        <div class="models-head"><span class="card-title">Server and network</span></div>
+        <p class="muted small">Where the server listens in the active run config.</p>
+        <div class="config-grid" data-group="server"></div>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" data-save="server">Save</button></div>
+        <p class="msg-error" data-error="server" role="alert" hidden></p>
+      </div>
+      <div class="st-card alerts-settings" id="limits-settings" hidden>
+        <div class="models-head"><span class="card-title">Downloads &amp; limits</span></div>
+        <p class="muted small">Concurrent connections per download used by hfdownloader.</p>
+        <div class="config-grid" data-group="limits"></div>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" data-save="limits">Save</button></div>
+        <p class="msg-error" data-error="limits" role="alert" hidden></p>
+      </div>
+      <div class="st-card alerts-settings" id="startup-settings" hidden>
+        <div class="models-head"><span class="card-title">Start at startup</span></div>
+        <p class="muted small">Pinned card preferred for server startup.</p>
+        <div class="config-grid"><div class="config-field"><label class="st-label" for="startup-card">Model</label>
+          <select class="st-input" id="startup-card"></select></div></div>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" id="startup-save">Save</button></div>
+        <p class="msg-error" id="startup-error" role="alert" hidden></p>
+      </div>
+      <div class="st-card alerts-settings" id="boot-settings" hidden>
+        <div class="models-head"><span class="card-title">Service status</span></div>
+        <p id="boot-says"></p>
+        <p class="muted small">Command: <code id="boot-change"></code></p>
+      </div>
+      <div class="st-card alerts-settings" id="paths-settings" hidden>
+        <div class="models-head"><span class="card-title">Folders</span></div>
+        <p class="muted small">Where downloads go, and the default folder Add a model opens.</p>
+        <div class="config-grid" data-group="paths"></div>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" data-save="paths">Save</button></div>
+        <p class="msg-error" data-error="paths" role="alert" hidden></p>
+      </div>
+      <div class="st-card alerts-settings" id="logs-settings" hidden>
+        <div class="models-head"><span class="card-title">Troubleshooting</span></div>
+        <div class="config-grid" data-group="logs"></div>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" data-save="logs">Save</button></div>
+        <p class="msg-error" data-error="logs" role="alert" hidden></p>
+      </div>
+      <div class="st-card alerts-settings" id="folders-settings" hidden>
+        <div class="models-head"><span class="card-title">Model folders</span></div>
+        <label class="model-calibration__auto"><input type="checkbox" id="folders-shared"> Use model folders as they are,
+          even if other users of this PC can access them</label>
+        <label class="model-calibration__auto"><input type="checkbox" id="folders-network">
+          Use model folders on network shares (SMB/CIFS, NFS)</label>
+        <p class="muted small" id="folders-network-state"></p>
+        <div class="model-actions"><button type="button" class="st-btn st-btn--primary st-btn--sm" id="folders-save">Save</button></div>
+        <p class="muted small" id="folders-state"></p>
+        <p class="muted small" id="folders-result" role="status" aria-live="polite"></p>
+        <p class="msg-error" id="folders-error" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================ Chat settings drawer ============================ -->
+<aside class="st-drawer" id="drawer" data-open="false" aria-label="Chat settings" data-i18n-label="drawer.title" aria-hidden="true">
+  <div class="st-drawer__head"><span class="card-title" data-i18n="drawer.title">Chat settings</span>
+    <button class="st-btn st-btn--icon" id="drawer-close" aria-label="Close" data-i18n-label="close">
+      <svg class="st-icon"><use href="web/sprite.svg#i-chevron"/></svg></button></div>
+  <div class="st-drawer__body">
+    <div class="st-field">
+      <label class="st-label" for="s-thinking"><span data-i18n="drawer.thinking">Thinking</span> <output id="o-thinking"></output></label>
+      <div class="seg" id="s-thinking" role="radiogroup" aria-label="Thinking" data-i18n-label="drawer.thinking">
+        <button type="button" role="radio" data-v="none" data-i18n="drawer.off">Off</button><button type="button" role="radio" data-v="low" data-i18n="drawer.low">Low</button>
+        <button type="button" role="radio" data-v="medium" data-i18n="drawer.medium">Medium</button><button type="button" role="radio" data-v="high" data-i18n="drawer.high">High</button>
+      </div>
+    </div>
+    <div class="st-field">
+      <label class="st-label" for="s-temp"><span data-i18n="drawer.temperature">Temperature</span> <output id="o-temp"></output></label>
+      <input class="st-slider" type="range" id="s-temp" min="0" max="1.5" step="0.05">
+      <span class="muted small" data-i18n="drawer.temperatureNote">0 = always the most likely word (exact, repeatable)</span>
+    </div>
+    <div class="st-field">
+      <label class="st-label" for="s-topp">Top-p <output id="o-topp"></output></label>
+      <input class="st-slider" type="range" id="s-topp" min="0.05" max="1" step="0.05">
+    </div>
+    <div class="st-field">
+      <label class="st-label" for="s-topk">Top-k <output id="o-topk"></output></label>
+      <input class="st-slider" type="range" id="s-topk" min="1" max="64" step="1">
+    </div>
+    <div class="st-field">
+      <label class="st-label" for="s-max"><span data-i18n="drawer.maxTokens">Max tokens</span> <output data-i18n="drawer.maxTokensNote">empty = until done</output></label>
+      <input class="st-input" id="s-max" type="number" min="1" step="1" placeholder="Until done" data-i18n-placeholder="drawer.untilDone">
+    </div>
+    <div class="st-field">
+      <label class="st-label" for="s-seed"><span data-i18n="drawer.seed">Seed</span> <output data-i18n="drawer.seedNote">empty = random</output></label>
+      <input class="st-input" id="s-seed" type="number" min="1" step="1" placeholder="Random" data-i18n-placeholder="drawer.random">
+    </div>
+    <div class="toggle-row"><span><span data-i18n="drawer.showThinking">Show thinking</span><br><span class="muted small" data-i18n="drawer.showThinkingNote">expanded while it streams</span></span>
+      <button class="st-toggle" id="s-show" role="switch" aria-checked="true" aria-label="Show thinking" data-i18n-label="drawer.showThinking"></button></div>
+    <div class="toggle-row"><span><span data-i18n="drawer.math">Render math</span><br><span class="muted small"
+      data-i18n="drawer.mathNote">draw equations in answers as formulas (works offline)</span></span>
+      <button class="st-toggle" id="s-math" role="switch" aria-checked="false" aria-label="Render math" data-i18n-label="drawer.math"></button></div>
+    <div class="toggle-row" id="mcp-row" hidden><span><span data-i18n="drawer.mcp">Use tools from MCP servers</span><br><span class="muted small"
+      id="mcp-row-sub">the model may call them while it answers</span></span>
+      <button class="st-toggle" id="s-mcp" role="switch" aria-checked="true" aria-label="Use tools from MCP servers" data-i18n-label="drawer.mcp"></button></div>
+    <div class="toggle-row" id="esp-row" hidden><span>Experimental speed projection<br><span class="muted small">the
+      engine's control vector; off = the stock model. Switching reads the chat again once</span></span>
+      <button class="st-toggle" id="s-esp" role="switch" aria-checked="true" aria-label="Experimental speed projection"></button></div>
+    <div class="toggle-row"><span><span data-i18n="drawer.share">Use for other apps too</span><br><span class="muted small" data-i18n="drawer.shareNote">omp and other API clients get
+      these settings for anything they do not set themselves</span></span>
+      <button class="st-toggle" id="s-share" role="switch" aria-checked="false" aria-label="Use for other apps too" data-i18n-label="drawer.share"></button></div>
+
+    <div class="drawer-group" role="group" aria-labelledby="g-chats">
+      <h3 class="drawer-group__title" id="g-chats" data-i18n="drawer.chats">Chats</h3>
+      <div class="toggle-row"><span><span data-i18n="drawer.list">Saved chats list</span><br><span class="muted small"
+        data-i18n="drawer.listNote">keeps every chat in a list on the left, in this browser only. Off: one chat, as before</span></span>
+        <button class="st-toggle" id="s-list" role="switch" aria-checked="false" aria-label="Saved chats list" data-i18n-label="drawer.list"></button></div>
+      <div class="toggle-row"><span><span data-i18n="drawer.edit">Edit and rewind messages</span><br><span class="muted small"
+        data-i18n="drawer.editNote">edit an answer, ask for a new one, or go back to an earlier message (with an Undo)</span></span>
+        <button class="st-toggle" id="s-edit" role="switch" aria-checked="false" aria-label="Edit and rewind messages" data-i18n-label="drawer.edit"></button></div>
+      <div class="st-field">
+        <label class="st-label" for="s-busy"><span data-i18n="drawer.busy">When you send while it is answering</span></label>
+        <div class="seg seg--3" id="s-busy" role="radiogroup" aria-label="When you send while it is answering" data-i18n-label="drawer.busy">
+          <button type="button" role="radio" data-v="wait" data-i18n="drawer.busyWait">Wait</button><button type="button" role="radio" data-v="queue" data-i18n="drawer.busyQueue">Send after</button>
+          <button type="button" role="radio" data-v="interject" data-i18n="drawer.busyInterject">Interrupt</button>
+        </div>
+        <span class="muted small" id="o-busy"></span>
+      </div>
+    </div>
+
+    <div class="drawer-actions">
+      <button class="st-btn st-btn--secondary" id="s-reset" type="button" data-i18n="drawer.reset">Reset</button>
+      <button class="st-btn st-btn--primary" id="s-apply" type="button" data-i18n="drawer.apply">Apply</button>
+    </div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+<dialog class="st-card key-once calibration-report" id="calibration-report" aria-labelledby="calibration-report-title">
+  <span class="login-card__title key-once__title" id="calibration-report-title">Calibration report</span>
+  <p>For a bug report: what failed, each trial, this PC's hardware and the build. Look it over before you share it: it
+    holds the model's file name and the engine's own output. It is also in the server's logs folder
+    (<code id="calibration-report-file"></code>).</p>
+  <pre class="calibration-report__text" id="calibration-report-text"></pre>
+  <div class="key-once__actions">
+    <button type="button" class="st-btn st-btn--secondary" id="calibration-report-copy">Copy</button>
+    <button type="button" class="st-btn st-btn--secondary" id="calibration-report-save">Save</button>
+    <button type="button" class="st-btn st-btn--primary" id="calibration-report-close">Close</button>
+  </div>
+</dialog>
+<dialog class="st-card folder-picker" id="folder-picker" aria-labelledby="folder-picker-title">
+  <span class="login-card__title key-once__title" id="folder-picker-title">Choose a folder</span>
+  <p class="muted small" id="folder-picker-help"></p>
+  <div class="folder-picker__path">
+    <button type="button" class="st-btn st-btn--secondary st-btn--sm" id="folder-picker-up">Up</button>
+    <code id="folder-picker-path"></code>
+  </div>
+  <form class="downloads-link__row" id="folder-picker-typed-form" autocomplete="off" novalidate>
+    <input class="st-input" id="folder-picker-typed" type="text" spellcheck="false" autocapitalize="off"
+           aria-label="Type or paste a folder" placeholder="Or type or paste a folder path">
+    <button type="submit" class="st-btn st-btn--secondary st-btn--sm" id="folder-picker-go">Open</button>
+  </form>
+  <p class="muted small" id="folder-picker-free"></p>
+  <div class="folder-picker__list" id="folder-picker-list"></div>
+  <form class="downloads-link__row" id="folder-picker-new" autocomplete="off" novalidate hidden>
+    <input class="st-input" id="folder-picker-new-name" type="text" spellcheck="false" aria-label="New folder name"
+           placeholder="New folder name">
+    <button type="submit" class="st-btn st-btn--secondary st-btn--sm" id="folder-picker-new-make">Make it</button>
+  </form>
+  <p class="msg-error" id="folder-picker-error" role="alert" hidden></p>
+  <div class="key-once__actions">
+    <button type="button" class="st-btn st-btn--secondary" id="folder-picker-cancel">Cancel</button>
+    <button type="button" class="st-btn st-btn--primary" id="folder-picker-use">Use this folder</button>
+  </div>
+</dialog>
+<div class="st-toasts" id="toasts" aria-live="polite"></div>
+<script src="web/i18n.js"></script>
+<script src="web/preview.js"></script>
+<script src="web/math.js"></script>
+<script src="web/math-adapter.js"></script>
+<script src="web/history.js"></script>
+<script src="web/chatstore.js"></script>
+<script src="web/chats-ui.js"></script>
+<script src="web/app.js"></script>
+<script src="web/models-ui.js"></script>
+</body>
+</html>

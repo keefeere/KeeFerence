@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+logs/
+configs/generated/
+bench/raw/
+# host-owned runtime configs and local tooling
+configs/keefer-*.json
+configs/keeference-server.json
+configs/families.*.json
+!configs/families.example.json
+paseo.json
+.venv/
+.pytest_cache/
+/*.log
