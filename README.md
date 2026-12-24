@@ -13,6 +13,22 @@ and [QEngine](https://github.com/bpx03/QEngine) were the comparison points. Who 
 
 This is a personal lab project for one PC with consumer GPUs. It is published as is, with no support promise.
 
+## Screenshots
+
+The monitor while two conversations share the GPU (one is generating, the other is reading its prompt):
+
+![Monitor under load](docs/screenshots/monitor-live.png)
+
+| Models: cards and their settings | Downloads: pinned catalogue |
+| --- | --- |
+| ![Models tab](docs/screenshots/models.png) | ![Downloads tab](docs/screenshots/downloads.png) |
+
+<details><summary>The monitor at idle</summary>
+
+![Monitor at idle](docs/screenshots/monitor-idle.png)
+
+</details>
+
 ## What is in here
 
 | Path | What |
