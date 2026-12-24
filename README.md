@@ -1,4 +1,6 @@
-# KeeFerence
+<p align="center"><img src="engine/xolotl/serve/web/icon-512.png" alt="KeeFerence" width="128"></p>
+
+<h1 align="center">KeeFerence</h1>
 
 Yet another Strata clone. One local inference server with one OpenAI-compatible `/v1`, which keeps a list of the
 models installed on the machine and loads the one a request names, unloading the previous one.
