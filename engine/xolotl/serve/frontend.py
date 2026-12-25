@@ -665,7 +665,12 @@ def _order_chat_tool_results(messages: list[dict]) -> None:
                 messages[i:j] = sorted(messages[i:j], key=lambda m: rank[m["_call_id"]])
         i = j
     for message in messages:
-        message.pop("_call_id", None)
+        note = renamed_call_note(message.pop("_call_id", None)) if message.get("role") == "tool" else ""
+        if note:
+            if isinstance(message.get("content"), str):
+                message["content"] += note
+            elif isinstance(message.get("content"), list):
+                message["content"] = message["content"] + [{"type": "text", "text": note.lstrip("\n")}]
         for call in message.get("tool_calls") or []:
             call.pop("_call_id", None)
 
@@ -1330,6 +1335,54 @@ def parse_tool_call(body: str, schema: dict | None = None, notes: list | None = 
 RCALL_MAX = 32768        # the most of a `<tool_call>` inside the reasoning that is held while waiting for its end (#804)
 
 
+# A tool call whose name the parser corrected (`Bash` for a declared `bash`, `codememode` for `codemode`) is run under the
+# declared name; the next request that carries its result tells the model, in that result, what it wrote.  Keyed by the
+# call id the client got.  In memory only: after a restart the note is gone, and so is the conversation cache it would
+# have kept, so dropping it costs nothing extra.
+RENAMED_CALLS_MAX = 4096
+_renamed_calls: OrderedDict = OrderedDict()
+_renamed_lock = threading.Lock()
+
+
+def note_renamed_call(call_id: str, written: str, declared: str) -> None:
+    with _renamed_lock:
+        _renamed_calls[call_id] = (written, declared)
+        _renamed_calls.move_to_end(call_id)
+        while len(_renamed_calls) > RENAMED_CALLS_MAX:
+            _renamed_calls.popitem(last=False)
+
+
+def renamed_call_note(call_id) -> str:
+    """The line appended to the result of a call whose name was corrected; "" for any other call."""
+    with _renamed_lock:
+        got = _renamed_calls.get(call_id) if isinstance(call_id, str) else None
+    if not got:
+        return ""
+    return (f"\n\n[KeeFerence: you called the tool \"{got[0]}\"; it ran as the declared tool \"{got[1]}\". "
+            "Use the declared tool names exactly as written.]")
+
+
+def _edit_distance(a: str, b: str, cap: int) -> int:
+    """Levenshtein distance with adjacent transpositions, or cap + 1 once it is certainly above cap."""
+    if abs(len(a) - len(b)) > cap:
+        return cap + 1
+    prev2, prev = None, list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i] + [0] * len(b)
+        for j, cb in enumerate(b, 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb))
+            if prev2 is not None and i > 1 and j > 1 and ca == b[j - 2] and a[i - 2] == cb:
+                cur[j] = min(cur[j], prev2[j - 2] + 1)
+        if min(cur) > cap:
+            return cap + 1
+        prev2, prev = prev, cur
+    return prev[-1]
+
+
+def _fold(name: str) -> str:
+    return name.lower().replace("-", "_")
+
+
 class OutputParser:
     """Incremental parser of the model's text. Feed deltas; get events. A tag split across deltas is held back
     until it is complete, so clients never see `<tool_` or `</thi`."""
@@ -1371,6 +1424,14 @@ class OutputParser:
                 aliases.setdefault(name.rsplit("__", 1)[1], set()).add(name)
         self.aliases = {alias: next(iter(names)) for alias, names in aliases.items()
                         if len(names) == 1 and alias not in self.schemas}
+        # A declared name written in another case or with `-` for `_` (`Bash`, `mcp__mv-mcp__search_notes`), or one
+        # or two letters off (`codememode`): see _resolve.  Folded spellings shared by two tools are not guessed.
+        folded = {}
+        for name in self.schemas:
+            if isinstance(name, str):
+                folded.setdefault(_fold(name), set()).add(name)
+        self._folded = {k: next(iter(v)) for k, v in folded.items() if len(v) == 1}
+        self.renamed: dict[str, str] = {}   # written name -> the declared tool it ran as (fuzzy corrections only)
         self.unread = 0              # #3441: `<tool_call>` blocks that opened like a call and were returned as text
         self.unread_names: list[str] = []   # the names (first few) of those that named a tool the request did not declare
         # stream_tools: a tool call is also reported while it is being written - "tool_start" (its name and id) as
@@ -1427,7 +1488,7 @@ class OutputParser:
             if m.start() < pos:
                 continue
             name = m.group(2).strip()
-            if not self._callable(self.aliases.get(name, name)):
+            if not self._callable(self._resolve(name)):
                 continue
             if not self._opens_here(m.start()):
                 continue
@@ -1464,12 +1525,48 @@ class OutputParser:
         self.fence, self.line, self.ticks = snap
         return ok
 
+    def _resolve(self, name: str) -> str:
+        """The declared tool a written name means: itself, an alias above, or - only when exactly one declared tool
+        is that close - the same name in another case or with `-` for `_`, or a name one edit off (two for names
+        longer than six letters).  `exec` is not `edit` (two edits on four letters), `read_e4665b` is not `read`.
+        A name that means nothing comes back as written (and stays text, #3075)."""
+        if not isinstance(name, str) or name in self.schemas:
+            return name
+        if name in self.aliases:
+            return self.aliases[name]
+        if not self.schemas or not name or len(name) > 128:
+            return name
+        f = _fold(name)
+        hit = self._folded.get(f) or self._folded.get(_fold(self.aliases.get(f, "")))
+        if not hit:
+            near = set()
+            for key, declared in self._folded.items():
+                cap = 2 if min(len(f), len(key)) > 6 else 1
+                if len(key) >= 4 and _edit_distance(f, key, cap) <= cap:
+                    near.add(declared)
+            hit = next(iter(near)) if len(near) == 1 else None
+        if hit:
+            self.renamed[name] = hit
+            return hit
+        return name
+
+    def _mark_renamed(self, events: list[Event]) -> list[Event]:
+        """A finished call that runs under a corrected name: remembered by its id for the note in its result."""
+        if self.renamed:
+            back = {}
+            for written, declared in self.renamed.items():
+                back.setdefault(declared, written)
+            for ev in events:
+                if ev.kind == "tool_call" and ev.call is not None and ev.call.name in back:
+                    note_renamed_call(ev.call.id, back[ev.call.name], ev.call.name)
+        return events
+
     def _callable(self, name: str) -> bool:
-        """#3075: may a call for `name` be a call?  A tool the request declared (or its Responses spelling); with
-        none declared, only where `declared_only` is off."""
+        """#3075: may a call for `name` be a call?  A tool the request declared (or its Responses spelling, or a near
+        spelling: _resolve); with none declared, only where `declared_only` is off."""
         if not self.schemas:
             return not self.declared_only
-        return name in self.schemas or name in self.aliases
+        return self._resolve(name) in self.schemas
 
     def _loose_open(self, after: str):
         """#3441: `after` (text after a `<tool_call>`, whitespace dropped) opens a call in a drifted form that names a
@@ -1531,7 +1628,7 @@ class OutputParser:
                 gt = self.buf.find(">", p)
                 raw_name = self.buf[p + len(FUNC_START):gt if gt >= 0 else len(self.buf)]
                 name = raw_name.strip()
-                name = self.aliases.get(name, name)
+                name = self._resolve(name)
                 if gt < 0 and re.fullmatch(r"\s*[^<>\s]*\s*", raw_name):
                     return p, False
                 if gt >= 0 and name in self.schemas:
@@ -1683,7 +1780,7 @@ class OutputParser:
                     return out
                 raw_name = rest[a + 10:b]
                 name = raw_name.strip()
-                name = self.aliases.get(name, name)
+                name = self._resolve(name)
                 if raw_name != raw_name.strip() and name not in self.schemas:
                     return out
                 self.scall = ToolCall(name=name, arguments={})
@@ -1792,6 +1889,13 @@ class OutputParser:
         return best
 
     def feed(self, delta: str) -> list[Event]:
+        return self._mark_renamed(self._feed(delta))
+
+    def finish(self, reason: str | None = None) -> list[Event]:
+        """See _finish."""
+        return self._mark_renamed(self._finish(reason))
+
+    def _feed(self, delta: str) -> list[Event]:
         final = self._at_end                # only finish() sets it, for its own empty feed
         self.buf += delta
         self._rewrite_misspelt()            # #5276: a misspelt opener of a declared tool is the opener
@@ -1810,7 +1914,7 @@ class OutputParser:
                     call = None
                     try:
                         name = body[:end].strip()[len("<function="):].split(">", 1)[0].strip()
-                        name = self.aliases.get(name, name)
+                        name = self._resolve(name)
                         if name in self.schemas:
                             call = parse_tool_call(body[:end], self.schemas.get(name), self.notes)
                             call.name = name
@@ -1994,7 +2098,7 @@ class OutputParser:
                 if is_call:
                     raw_name = is_call.group(1)
                     name = raw_name.strip()
-                    name = self.aliases.get(name, name)
+                    name = self._resolve(name)
                     if raw_name != raw_name.strip() and name not in self.schemas:
                         is_call = None     # only declared names gain whitespace normalization
                 is_partial = FUNC_START.startswith(after) or re.fullmatch(r"<function=\s*[^<>\s]*\s*", after)
@@ -2089,7 +2193,7 @@ class OutputParser:
                 if batch and out[-1].kind == "tool_call":
                     self.state, self.lead = "call", False
 
-    def finish(self, reason: str | None = None) -> list[Event]:
+    def _finish(self, reason: str | None = None) -> list[Event]:
         """End of generation: flush whatever is held (an unterminated tool call is returned as content; one that was
         already announced stays unfinished: its JSON is not closed and no "tool_call" follows it, #211).  `reason` is
         how the turn ended: calls waiting from the reasoning become real calls only on a natural stop (None = stop);
@@ -2108,7 +2212,7 @@ class OutputParser:
             body = self.buf[len(CALL_START):]
             f = function_end(body)
             name = body.lstrip()[len(FUNC_START):].split(">", 1)[0].strip() if f >= 0 else ""
-            name = self.aliases.get(name, name)
+            name = self._resolve(name)
             if f >= 0 and not body[f:].strip() and name in self.schemas:
                 try:
                     call = parse_tool_call(body[:f], self.schemas.get(name), self.notes)
@@ -2159,7 +2263,7 @@ class OutputParser:
         parse is the text it is instead of an error that ends the request."""
         raw_name = body.strip()[len(FUNC_START):].split(">", 1)[0]
         name = raw_name.strip()
-        name = self.aliases.get(name, name)
+        name = self._resolve(name)
         bare, self.bare = self.bare, False
         try:
             if raw_name != raw_name.strip() and name not in self.schemas:

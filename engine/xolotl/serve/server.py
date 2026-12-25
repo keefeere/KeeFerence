@@ -8421,6 +8421,12 @@ class Service:
         if getattr(parser, "notes", None):
             self.totals["tool_args_repaired"] = self.totals.get("tool_args_repaired", 0) + len(parser.notes)
             print(f"[strata] {len(parser.notes)} tool call argument(s) repaired: {'; '.join(sorted(set(parser.notes)))}", flush=True)
+        if getattr(parser, "renamed", None):
+            # a near spelling of a declared tool ran as that tool (frontend.OutputParser._resolve); its result tells the model
+            with self.status_lock:
+                self.totals["tool_names_corrected"] = self.totals.get("tool_names_corrected", 0) + len(parser.renamed)
+            print("[strata] tool name(s) corrected to a declared tool: "
+                  + ", ".join(f"{w} -> {d}" for w, d in parser.renamed.items()), flush=True)
         rejected = []
         if parser.unread:
             named = getattr(parser, "unread_names", None)
