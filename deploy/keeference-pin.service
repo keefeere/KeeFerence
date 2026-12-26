@@ -10,7 +10,7 @@ Description=Lock the running KeeFerence engine's PLE table in RAM
 After=local-fs.target
 
 [Service]
-ExecStart=/usr/bin/python3 -I /usr/local/libexec/keeference-pin-model --follow-engine --interval 30 --keep-free-gib 8
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/keeference-pin-model --follow-engine --interval 30 --keep-free-gib 12 --release-below-gib 4
 Restart=on-failure
 RestartSec=30
 Nice=10

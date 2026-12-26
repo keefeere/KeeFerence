@@ -186,6 +186,9 @@ def main():
     ap.add_argument("--follow-engine", action="store_true")
     ap.add_argument("--interval", type=float, default=30)
     ap.add_argument("--keep-free-gib", type=float, default=8)
+    ap.add_argument("--release-below-gib", type=float, default=4,
+                    help="unlock at once when MemAvailable falls under this (a game starts); lock again only when the "
+                         "lock would leave --keep-free-gib available")
     ap.add_argument("--list", action="store_true", help="print the tensors that would be locked and exit")
     a = ap.parse_args()
     pats = a.tensor or ["per_layer_token_embd"]
@@ -201,7 +204,15 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     pin, warned = None, None
+    release_below = int(a.release_below_gib * 2**30)
+    keep = max(keep, release_below + 2 * 2**30)   # a lock must leave more than the release mark, or it flaps
     while not stop:
+        if pin and mem_available() < release_below:
+            # locked pages cannot be reclaimed; under pressure they made the kernel kill the engine itself (an order-3
+            # allocation failed with swap free). Give them back; the next lock waits for --keep-free-gib.
+            log(f"MemAvailable under {a.release_below_gib:g} GiB: unlocking to give the memory back")
+            pin.release()
+            pin, warned = None, None
         want = a.model or (engine_model(pin.path if pin else None) if a.follow_engine else None)
         if want and not os.path.isabs(want):
             want = None
@@ -218,9 +229,9 @@ def main():
                     warned = str(e)
         if not a.follow_engine and pin is None and not a.model:
             break
-        for _ in range(int(a.interval * 10)):
-            if stop:
-                break
+        for i in range(int(a.interval * 10)):
+            if stop or (pin and i % 10 == 0 and mem_available() < release_below):
+                break           # pressure is checked every second, not every interval
             time.sleep(0.1)
     if pin:
         pin.release()
